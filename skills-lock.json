@@ -1,0 +1,26 @@
+{
+  "skills": {
+    "open-code-review": {
+      "commit": "a5486f67c94980c02cc437fe2944542ed1eaf1d6",
+      "computedHash": "69c200178df6b756b7c9d2d95b7686989d1d53a607d94642517da3384dbd8ca3",
+      "skillPath": "skills/open-code-review/SKILL.md",
+      "source": "alibaba/open-code-review",
+      "sourceType": "github"
+    },
+    "open-code-review-delegate": {
+      "commit": "a5486f67c94980c02cc437fe2944542ed1eaf1d6",
+      "computedHash": "d3e445be2d49015039f3f03a304baa2816f6d8ed83afff635e240b0ba8b68861",
+      "skillPath": "skills/open-code-review-delegate/SKILL.md",
+      "source": "alibaba/open-code-review",
+      "sourceType": "github"
+    },
+    "setup-matt-pocock-skills": {
+      "commit": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
+      "computedHash": "753a3b872e236163943fee66ca797cd74cd98539904da1db5e544c8c25a57f07",
+      "skillPath": "skills/engineering/setup-matt-pocock-skills/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
