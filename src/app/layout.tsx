@@ -4,7 +4,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 
 export const metadata: Metadata = {
   title: "Next.js Premium Startup Boilerplate",
-  description: "Created using the ultimate interactive Next.js stack generator CLI.",
+  description:
+    "Created using the ultimate interactive Next.js stack generator CLI.",
 };
 
 export default function RootLayout({
