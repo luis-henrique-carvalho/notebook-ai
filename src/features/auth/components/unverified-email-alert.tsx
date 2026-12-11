@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { Typography } from "@/components/ui/typography";
 
 interface UnverifiedEmailAlertProps {
   isResending: boolean;
@@ -27,9 +28,11 @@ export function UnverifiedEmailAlert({
       <MailWarningIcon aria-hidden="true" />
       <AlertTitle>{t("unverifiedTitle")}</AlertTitle>
       <AlertDescription className="flex flex-col gap-3">
-        <p>{t("unverifiedDescription")}</p>
+        <Typography variant="muted">{t("unverifiedDescription")}</Typography>
         {resendDone ? (
-          <p className="font-medium text-foreground">{t("resendSuccess")}</p>
+          <Typography variant="small" className="text-foreground">
+            {t("resendSuccess")}
+          </Typography>
         ) : null}
         <Button
           type="button"

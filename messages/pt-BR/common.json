@@ -1,6 +1,12 @@
 {
   "brandName": "NotebookAi",
   "languageLabel": "Idioma",
+  "theme": {
+    "toggleLabel": "Alternar tema",
+    "light": "Claro",
+    "dark": "Escuro",
+    "system": "Sistema"
+  },
   "locales": {
     "en": "English",
     "pt-BR": "Português (Brasil)"

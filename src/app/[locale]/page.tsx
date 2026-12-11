@@ -22,6 +22,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { Typography } from "@/components/ui/typography";
 import { LandingHeader } from "@/features/landing/components/landing-header";
 import { Link } from "@/i18n/navigation";
 import { resolveAppLocale } from "@/i18n/routing";
@@ -68,13 +69,19 @@ export default async function LocaleHomePage({
           <div className="flex flex-col items-start gap-6 lg:col-span-7">
             <Badge variant="secondary">{tLanding("hero.badge")}</Badge>
 
-            <h1 className="text-3xl font-semibold tracking-tight text-balance text-foreground sm:text-5xl lg:text-[3.25rem] lg:leading-[1.1]">
+            <Typography
+              variant="h1"
+              className="text-3xl font-semibold sm:text-5xl lg:text-[3.25rem] lg:leading-[1.1]"
+            >
               {tLanding("hero.title")}
-            </h1>
+            </Typography>
 
-            <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+            <Typography
+              variant="lead"
+              className="max-w-xl text-base sm:text-lg"
+            >
               {tLanding("hero.subtitle")}
-            </p>
+            </Typography>
 
             <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
               <Button
@@ -118,12 +125,12 @@ export default async function LocaleHomePage({
                         <Icon className="size-4" aria-hidden="true" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium text-foreground">
+                        <Typography variant="small" className="block">
                           {tLanding(`hero.previewItems.${row.key}.title`)}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
+                        </Typography>
+                        <Typography variant="muted" className="text-xs">
                           {tLanding(`hero.previewItems.${row.key}.meta`)}
-                        </p>
+                        </Typography>
                       </div>
                     </div>
                   );
@@ -136,12 +143,12 @@ export default async function LocaleHomePage({
         <section id="features" className="border-t bg-muted/30 py-16 md:py-20">
           <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 sm:px-6">
             <div className="flex max-w-2xl flex-col gap-3">
-              <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+              <Typography variant="h2" className="font-semibold">
                 {tLanding("capabilities.heading")}
-              </h2>
-              <p className="text-base text-muted-foreground">
+              </Typography>
+              <Typography variant="muted" className="text-base">
                 {tLanding("capabilities.subtitle")}
-              </p>
+              </Typography>
             </div>
 
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -174,9 +181,9 @@ export default async function LocaleHomePage({
 
         <section id="workflow" className="py-16 md:py-20">
           <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 sm:px-6">
-            <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            <Typography variant="h2" className="font-semibold">
               {tLanding("steps.heading")}
-            </h2>
+            </Typography>
 
             <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
               {WORKFLOW_STEPS.map((stepKey) => (
@@ -230,7 +237,9 @@ export default async function LocaleHomePage({
               {tLanding("footer.tagline")}
             </span>
           </div>
-          <p>{tLanding("footer.copyright", { year: currentYear })}</p>
+          <Typography variant="muted">
+            {tLanding("footer.copyright", { year: currentYear })}
+          </Typography>
         </div>
       </footer>
     </div>

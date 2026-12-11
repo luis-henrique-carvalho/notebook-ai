@@ -90,18 +90,21 @@ export function NavUser({ user }: { user: SessionUser }) {
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
-              <SidebarMenuButton size="lg" className="aria-expanded:bg-muted" />
+              <SidebarMenuButton
+                size="lg"
+                className="aria-expanded:bg-sidebar-accent aria-expanded:text-sidebar-accent-foreground"
+              />
             }
           >
             <Avatar className="size-8 rounded-lg">
               <AvatarImage src={avatarSrc} alt={user.name} />
-              <AvatarFallback className="rounded-lg">{initials}</AvatarFallback>
+              <AvatarFallback className="rounded-lg bg-sidebar-primary/15 font-medium text-sidebar-primary group-hover/menu-button:bg-sidebar-accent-foreground/20 group-hover/menu-button:text-sidebar-accent-foreground group-aria-expanded/menu-button:bg-sidebar-accent-foreground/20 group-aria-expanded/menu-button:text-sidebar-accent-foreground">
+                {initials}
+              </AvatarFallback>
             </Avatar>
             <div className="grid flex-1 text-left text-sm leading-tight">
               <span className="truncate font-medium">{user.name}</span>
-              <span className="truncate text-xs text-muted-foreground">
-                {user.email}
-              </span>
+              <span className="truncate text-xs opacity-75">{user.email}</span>
             </div>
             <EllipsisVerticalIcon className="ml-auto" aria-hidden="true" />
           </DropdownMenuTrigger>

@@ -47,7 +47,10 @@ export function LocaleSwitcher() {
       onValueChange={handleLocaleChange}
       disabled={isPending}
     >
-      <SelectTrigger aria-label={t("languageLabel")} className="w-32 sm:w-44">
+      <SelectTrigger
+        aria-label={t("languageLabel")}
+        className="w-[92px] sm:w-44"
+      >
         <GlobeIcon aria-hidden="true" />
         <SelectValue />
       </SelectTrigger>

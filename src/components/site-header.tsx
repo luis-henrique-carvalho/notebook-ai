@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { ModeToggle } from "@/components/shared/mode-toggle";
 import { LocaleSwitcher } from "@/components/shared/locale-switcher";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
@@ -23,6 +24,7 @@ export async function SiteHeader() {
         </span>
         <div className="ml-auto flex shrink-0 items-center gap-2">
           <LocaleSwitcher />
+          <ModeToggle />
           <SignOutButton />
         </div>
       </div>

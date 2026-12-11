@@ -1,17 +1,24 @@
 import "../globals.css";
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Google_Sans_Flex, Source_Code_Pro } from "next/font/google";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { ThemeProvider } from "@/components/shared/theme-provider";
 import { Toaster } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { loadMessages, pickMessages } from "@/i18n/messages";
 import { routing } from "@/i18n/routing";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const googleSansFlex = Google_Sans_Flex({
   subsets: ["latin"],
-  variable: "--font-sans",
+  variable: "--font-google-sans-flex",
+  display: "swap",
+});
+
+const sourceCodePro = Source_Code_Pro({
+  subsets: ["latin"],
+  variable: "--font-source-code-pro",
   display: "swap",
 });
 
@@ -66,14 +73,25 @@ export default async function LocaleLayout({
   const messages = pickMessages(await loadMessages(locale), ["Common"]);
 
   return (
-    <html lang={locale} className={plusJakartaSans.variable}>
+    <html
+      lang={locale}
+      suppressHydrationWarning
+      className={`${googleSansFlex.variable} ${sourceCodePro.variable}`}
+    >
       <body className="min-h-dvh bg-background font-sans text-foreground antialiased">
-        <NextIntlClientProvider messages={messages}>
-          <TooltipProvider>
-            {children}
-            <Toaster />
-          </TooltipProvider>
-        </NextIntlClientProvider>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <NextIntlClientProvider messages={messages}>
+            <TooltipProvider>
+              {children}
+              <Toaster />
+            </TooltipProvider>
+          </NextIntlClientProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
