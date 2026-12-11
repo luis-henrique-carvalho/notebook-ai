@@ -1,0 +1,77 @@
+import { describe, expect, it } from "vitest";
+import enMessages from "../../messages/en.json";
+import ptBrMessages from "../../messages/pt-BR.json";
+import { isAppLocale, routing } from "@/i18n/routing";
+
+function collectLeafKeys(
+  record: Record<string, unknown>,
+  prefix = "",
+): Map<string, string> {
+  const entries = new Map<string, string>();
+
+  for (const [key, value] of Object.entries(record)) {
+    const fullKey = prefix ? `${prefix}.${key}` : key;
+    if (value !== null && typeof value === "object" && !Array.isArray(value)) {
+      for (const [nestedKey, nestedValue] of collectLeafKeys(
+        value as Record<string, unknown>,
+        fullKey,
+      )) {
+        entries.set(nestedKey, nestedValue);
+      }
+    } else {
+      entries.set(fullKey, String(value));
+    }
+  }
+
+  return entries;
+}
+
+function extractPlaceholders(message: string): string[] {
+  return [...message.matchAll(/\{([a-zA-Z0-9_]+)\}/g)]
+    .map((match) => match[1])
+    .sort();
+}
+
+describe("i18n routing and message catalogs", () => {
+  it("configures en as default and supports en and pt-BR with always prefix", () => {
+    expect(routing.locales).toEqual(["en", "pt-BR"]);
+    expect(routing.defaultLocale).toBe("en");
+    expect(routing.localePrefix).toBe("always");
+  });
+
+  it("narrows valid locales with isAppLocale", () => {
+    expect(isAppLocale("en")).toBe(true);
+    expect(isAppLocale("pt-BR")).toBe(true);
+    expect(isAppLocale("pt")).toBe(false);
+    expect(isAppLocale("es")).toBe(false);
+    expect(isAppLocale("")).toBe(false);
+  });
+
+  it("maintains identical keys and placeholders between en and pt-BR catalogs", () => {
+    expect(Object.keys(enMessages).sort()).toEqual([
+      "Auth",
+      "Common",
+      "Dashboard",
+      "Landing",
+    ]);
+    expect(Object.keys(ptBrMessages).sort()).toEqual([
+      "Auth",
+      "Common",
+      "Dashboard",
+      "Landing",
+    ]);
+
+    const enLeaves = collectLeafKeys(enMessages);
+    const ptLeaves = collectLeafKeys(ptBrMessages);
+
+    expect([...enLeaves.keys()].sort()).toEqual([...ptLeaves.keys()].sort());
+
+    for (const [key, enValue] of enLeaves.entries()) {
+      const ptValue = ptLeaves.get(key);
+      expect(ptValue).toBeTruthy();
+      expect(extractPlaceholders(ptValue ?? "")).toEqual(
+        extractPlaceholders(enValue),
+      );
+    }
+  });
+});
