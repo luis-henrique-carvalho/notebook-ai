@@ -6,6 +6,7 @@ import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Toaster } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { loadMessages, pickMessages } from "@/i18n/messages";
 import { routing } from "@/i18n/routing";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -62,11 +63,12 @@ export default async function LocaleLayout({
   }
 
   setRequestLocale(locale);
+  const messages = pickMessages(await loadMessages(locale), ["Common"]);
 
   return (
     <html lang={locale} className={plusJakartaSans.variable}>
       <body className="min-h-dvh bg-background font-sans text-foreground antialiased">
-        <NextIntlClientProvider>
+        <NextIntlClientProvider messages={messages}>
           <TooltipProvider>
             {children}
             <Toaster />

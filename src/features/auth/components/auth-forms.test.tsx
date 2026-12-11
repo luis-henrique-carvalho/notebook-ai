@@ -1,12 +1,14 @@
 import type { ReactNode } from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import enMessages from "../../../../messages/en.json";
+import { loadMessages } from "@/i18n/messages";
 import { ForgotPasswordForm } from "./forgot-password-form";
 import { ResetPasswordForm } from "./reset-password-form";
 import { SignInForm } from "./sign-in-form";
 import { SignUpForm } from "./sign-up-form";
 import { VerifyEmailCard } from "./verify-email-card";
+
+const enMessages = await loadMessages("en");
 
 const mockPush = vi.fn();
 const mockRefresh = vi.fn();

@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
-import { hasLocale } from "next-intl";
+import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
+import { loadMessages, pickMessages } from "@/i18n/messages";
 import { routing } from "@/i18n/routing";
 import { requireAuthenticatedSession } from "@/lib/session.server";
 
@@ -23,6 +24,15 @@ export default async function AppGroupLayout({
 
   setRequestLocale(locale);
   await requireAuthenticatedSession(locale);
+  const messages = pickMessages(await loadMessages(locale), [
+    "Common",
+    "Dashboard",
+    "Auth",
+  ]);
 
-  return children;
+  return (
+    <NextIntlClientProvider messages={messages}>
+      {children}
+    </NextIntlClientProvider>
+  );
 }

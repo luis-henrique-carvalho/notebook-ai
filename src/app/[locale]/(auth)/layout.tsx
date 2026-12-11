@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
+import { NextIntlClientProvider } from "next-intl";
 import { notFound } from "next/navigation";
 import { AuthShell } from "@/features/auth/components/auth-shell";
+import { loadMessages, pickMessages } from "@/i18n/messages";
 import { routing } from "@/i18n/routing";
 
 /**
@@ -22,6 +24,11 @@ export default async function AuthGroupLayout({
   }
 
   setRequestLocale(locale);
+  const messages = pickMessages(await loadMessages(locale), ["Common", "Auth"]);
 
-  return <AuthShell>{children}</AuthShell>;
+  return (
+    <NextIntlClientProvider messages={messages}>
+      <AuthShell>{children}</AuthShell>
+    </NextIntlClientProvider>
+  );
 }

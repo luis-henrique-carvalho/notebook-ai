@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import enMessages from "../../messages/en.json";
-import ptBrMessages from "../../messages/pt-BR.json";
+import fs from "node:fs";
+import path from "node:path";
+import { MESSAGE_NAMESPACES, loadMessages } from "@/i18n/messages";
 import { isAppLocale, resolveAppLocale, routing } from "@/i18n/routing";
 
 function collectLeafKeys(
@@ -55,7 +56,23 @@ describe("i18n routing and message catalogs", () => {
     expect(resolveAppLocale("")).toBe("en");
   });
 
-  it("maintains identical keys and placeholders between en and pt-BR catalogs", () => {
+  it("keeps one catalog file per registered namespace in every locale folder", () => {
+    const expected = Object.values(MESSAGE_NAMESPACES)
+      .map((file) => `${file}.json`)
+      .sort();
+
+    for (const locale of routing.locales) {
+      const dir = path.resolve(process.cwd(), "messages", locale);
+      expect(fs.readdirSync(dir).sort()).toEqual(expected);
+    }
+  });
+
+  it("maintains identical keys and placeholders between en and pt-BR catalogs", async () => {
+    const [enMessages, ptBrMessages] = await Promise.all([
+      loadMessages("en"),
+      loadMessages("pt-BR"),
+    ]);
+
     expect(Object.keys(enMessages).sort()).toEqual([
       "Auth",
       "Common",
@@ -69,8 +86,8 @@ describe("i18n routing and message catalogs", () => {
       "Landing",
     ]);
 
-    const enLeaves = collectLeafKeys(enMessages);
-    const ptLeaves = collectLeafKeys(ptBrMessages);
+    const enLeaves = collectLeafKeys({ ...enMessages });
+    const ptLeaves = collectLeafKeys({ ...ptBrMessages });
 
     expect([...enLeaves.keys()].sort()).toEqual([...ptLeaves.keys()].sort());
 

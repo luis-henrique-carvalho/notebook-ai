@@ -25,3 +25,10 @@ Vertical feature-slice architecture with Next.js 16 App Router, RSC, Data Access
 1. **Client/UI isolation (enforced by ESLint)**: `components/` and `hooks/` may import `<feature>.schemas.ts` and `<feature>.actions.ts`, and must **never** import `*.server*`, `@/db`, `drizzle-orm`, or `postgres`.
 2. **DAL authorization**: every query in `*-queries.server.ts` and every action in `*.actions.ts` enforces session/role checks on the server.
 3. **Ephemeral Postgres for tests**: `docker-compose.yml` runs dev Postgres (`5436`); `docker-compose.test.yml` runs ephemeral RAM `tmpfs` Postgres (`5437`), started and torn down automatically by Vitest and Playwright (`e2e/<feature>.spec.ts`).
+
+## 3. i18n Messages
+
+- Catalogs live in `messages/<locale>/<namespace>.json` (one file per feature namespace: `common`, `landing`, `auth`, `dashboard`, ...), where each file's content is the inner object of the matching namespace (`Auth`, `Common`, ...).
+- Register every new namespace in `src/i18n/messages.ts` (`MESSAGE_NAMESPACES`) and create the file in **every** locale folder; `src/i18n/routing.test.ts` fails if folders or keys diverge between `en` and `pt-BR`.
+- `src/i18n/request.ts` loads all namespaces for Server Components (`getTranslations`). Client Components only receive what their route-group layout passes to `NextIntlClientProvider` via `pickMessages(...)` (root: `Common`; `(auth)`: `Common` + `Auth`; `(app)`: `Common` + `Dashboard` + `Auth`). A Client Component using a new namespace requires adding it to the matching layout.
+

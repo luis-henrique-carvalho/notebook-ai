@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import enMessages from "../../../messages/en.json";
-import ptBrMessages from "../../../messages/pt-BR.json";
+import { loadMessages } from "@/i18n/messages";
 import {
   AUTH_ERROR_KEYS,
   AUTH_VALIDATION_KEYS,
@@ -17,6 +16,11 @@ import {
   signInSchema,
   signUpSchema,
 } from "./auth.schemas";
+
+const [enMessages, ptBrMessages] = await Promise.all([
+  loadMessages("en"),
+  loadMessages("pt-BR"),
+]);
 
 describe("auth.schemas", () => {
   it("matches Auth.validation and Auth.errors keys in en and pt-BR catalogs", () => {

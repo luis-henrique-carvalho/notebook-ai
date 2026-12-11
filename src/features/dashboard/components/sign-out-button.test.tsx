@@ -1,7 +1,9 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import enMessages from "../../../../messages/en.json";
+import { loadMessages } from "@/i18n/messages";
 import { SignOutButton } from "./sign-out-button";
+
+const enMessages = await loadMessages("en");
 
 const mockPush = vi.fn();
 const mockRefresh = vi.fn();

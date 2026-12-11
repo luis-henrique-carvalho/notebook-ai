@@ -1,7 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import enMessages from "../../../messages/en.json";
+import { loadMessages } from "@/i18n/messages";
 import { LocaleSwitcher } from "@/components/shared/locale-switcher";
+
+const enMessages = await loadMessages("en");
 
 const mockReplace = vi.fn();
 let mockLocale = "en";
