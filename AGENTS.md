@@ -32,10 +32,11 @@ Vertical features under `src/features/<feature>/` (Next.js 16 App Router, RSC + 
 
 ### Antigravity workflow & subagents
 
-Main flow (`/grill-with-docs` → `/to-spec` → `/to-tickets` → `/implement` or `/implement-spec` → Alibaba OCR review → `/pr` → `/retro`) and subagent routing (`codebase-researcher`, `backend-builder`, `frontend-builder`, `test-verifier`). See `docs/agents/workflow.md`.
+Follow `docs/agents/workflow.md` on **every** multi-file feature — both via `/grill-with-docs` → `/to-spec` → `/to-tickets` → `/implement`/`/implement-spec` **and** on direct free-form feature requests:
 
-When any skill instructs `"Call the Skill tool with <name>"`, read `.agents/skills/<name>/SKILL.md` with `read_file`; use `ask_question` for interviews and `invoke_subagent` for subagents. Always pass `.scratch/` paths explicitly to subagents (overriding `docs/specs/` or `docs/tickets/`).
+- **Align first**: if `.scratch/<feature-slug>/spec.md` does not exist for a non-trivial feature, align scope before coding (recommend `/grill-with-docs` → `/to-spec` → `/to-tickets` or confirm open choices). Use `ask_question`; if it errors, ask in plain text and wait — never guess user preferences.
+- **Mandatory subagents**: do not implement multi-layer features solo in the main agent. Delegate to `codebase-researcher`, `backend-builder`, `frontend-builder`, and `test-verifier`, passing `.scratch/` paths (never `docs/specs/` or `docs/tickets/`) and required skill paths (`read_file` `.agents/skills/<name>/SKILL.md` whenever a skill says `"Call the Skill tool with <name>"`).
 
 ### Verification & code review
 
-Run `./.agents/scripts/verify.sh` (`--quick` during TDD; full Shadcn + `tsc` + `lint` + tests + `build` before review). Protected config/scripts and sensitive commits are guarded via `.agents/hooks.json`. Before opening or finalizing a PR, run code review via Alibaba OCR delegation mode (`open-code-review-delegate`, no OCR API key needed) and fix `Critical`/`High` findings.
+Run `./.agents/scripts/verify.sh` (`--quick` during TDD; `--e2e` for UI/auth/route changes). Protected config/scripts and sensitive commits are guarded via `.agents/hooks.json`. Commit to `feat/<slug>` before running Alibaba OCR delegation (`open-code-review-delegate`, `ocr delegate preview --from master --format json`, no API key needed), fix `Critical`/`High` findings, then proceed to `/pr` (`gh pr create`) + `/retro`.
