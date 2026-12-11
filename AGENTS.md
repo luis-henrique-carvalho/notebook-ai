@@ -25,3 +25,13 @@ Issues and specs are tracked as local markdown files under `.scratch/`. See `doc
 ### Domain docs
 
 Single-context layout (`GLOSSARY.md` and `docs/adr/` at the repo root). See `docs/agents/domain.md`.
+
+### Antigravity workflow & subagents
+
+Main flow (`/grill-with-docs` → `/to-spec` → `/to-tickets` → `/implement` or `/implement-spec` → Alibaba OCR review → `/pr` → `/retro`) and subagent routing (`codebase-researcher`, `backend-builder`, `frontend-builder`, `test-verifier`). See `docs/agents/workflow.md`.
+
+When any skill instructs `"Call the Skill tool with <name>"`, read `.agents/skills/<name>/SKILL.md` with `read_file`; use `ask_question` for interviews and `invoke_subagent` for subagents. Always pass `.scratch/` paths explicitly to subagents (overriding `docs/specs/` or `docs/tickets/`).
+
+### Verification & code review
+
+Run `./.agents/scripts/verify.sh` (`--quick` during TDD; full Shadcn + `tsc` + `lint` + tests + `build` before review). Protected config/scripts and sensitive commits are guarded via `.agents/hooks.json`. Before opening or finalizing a PR, run code review via Alibaba OCR delegation mode (`open-code-review-delegate`, no OCR API key needed) and fix `Critical`/`High` findings.
