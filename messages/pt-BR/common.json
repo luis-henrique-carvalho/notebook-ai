@@ -1,0 +1,29 @@
+{
+  "brandName": "NotebookAi",
+  "languageLabel": "Idioma",
+  "locales": {
+    "en": "English",
+    "pt-BR": "Português (Brasil)"
+  },
+  "nav": {
+    "features": "Recursos",
+    "workflow": "Fluxo",
+    "signIn": "Entrar",
+    "signUp": "Começar",
+    "dashboard": "Painel",
+    "home": "Início"
+  },
+  "actions": {
+    "backHome": "Voltar para o início",
+    "learnMore": "Saiba mais",
+    "cancel": "Cancelar",
+    "continue": "Continuar",
+    "retry": "Tentar novamente"
+  },
+  "notFound": {
+    "code": "404",
+    "title": "Página não encontrada",
+    "description": "A página que você procura não existe ou foi movida.",
+    "cta": "Voltar para o início"
+  }
+}

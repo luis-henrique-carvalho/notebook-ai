@@ -1,0 +1,22 @@
+{
+  "metadata": {
+    "title": "Painel — NotebookAi",
+    "description": "Gerencie sua sessão verificada, idioma do espaço e status da conta."
+  },
+  "title": "Espaço de trabalho",
+  "subtitle": "Gerencie sua sessão verificada e suas preferências de idioma.",
+  "welcome": "Boas-vindas, {name}",
+  "sessionSectionTitle": "Detalhes da sessão",
+  "identityLabel": "Nome",
+  "emailLabel": "E-mail",
+  "verificationStatusLabel": "Verificação de e-mail",
+  "verifiedBadge": "Verificado",
+  "unverifiedBadge": "Verificação pendente",
+  "signOut": "Sair",
+  "signingOut": "Saindo...",
+  "signOutSuccess": "Você saiu da sua conta.",
+  "languagePreference": "Idioma da interface",
+  "quickActionsTitle": "Visão geral do espaço",
+  "emptyTitle": "Seu espaço está pronto",
+  "emptyDescription": "Sua sessão autenticada está ativa. Preferências de idioma e segurança permanecem sincronizadas entre as rotas."
+}

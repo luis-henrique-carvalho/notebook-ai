@@ -1,0 +1,22 @@
+{
+  "metadata": {
+    "title": "Dashboard — NotebookAi",
+    "description": "Manage your verified session, workspace language, and account status."
+  },
+  "title": "Workspace",
+  "subtitle": "Manage your verified session and language preferences.",
+  "welcome": "Welcome back, {name}",
+  "sessionSectionTitle": "Session details",
+  "identityLabel": "Name",
+  "emailLabel": "Email",
+  "verificationStatusLabel": "Email verification",
+  "verifiedBadge": "Verified",
+  "unverifiedBadge": "Pending verification",
+  "signOut": "Sign out",
+  "signingOut": "Signing out...",
+  "signOutSuccess": "You have been signed out.",
+  "languagePreference": "Interface language",
+  "quickActionsTitle": "Workspace overview",
+  "emptyTitle": "Your workspace is ready",
+  "emptyDescription": "Your authenticated session is active. Language preferences and security settings stay synced across routes."
+}
