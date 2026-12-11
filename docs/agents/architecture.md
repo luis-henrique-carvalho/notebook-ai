@@ -4,19 +4,21 @@ Vertical feature-slice architecture with Next.js 16 App Router, RSC, Data Access
 
 ## 1. Folder Structure (`src/`)
 
-- **`src/app/`**: thin routing layer using Route Groups (`(marketing)`, `(auth)`, `(app)`), `layout.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`, and `api/` (webhooks/external callbacks only: `auth`, `stripe`, `inngest`, `emails`).
-- **`src/proxy.ts`**: *(Next.js 16 replacement for `middleware.ts`)* lightweight optimistic cookie redirect only — never the sole authorization check.
+- **`src/app/`**: Server Component route layer (`[locale]/` with Route Groups `(auth)/(guest)`, `(auth)`, `(app)`), `layout.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`, and `api/` (webhooks/external callbacks only: `auth`, `stripe`, `inngest`, `emails`). Route `page.tsx` files are the Server Components directly composing `@/components/ui/*` and `src/features/<feature>/components/*` (do **not** add an intermediate `views/` layer). Wrap slow sub-trees in `<Suspense>`.
+- **Route Group Auth Boundaries**:
+  - **`src/proxy.ts`**: *(Next.js 16 replacement for `middleware.ts`)* i18n routing + lightweight optimistic cookie redirect on protected routes only — never the sole authorization check, and never redirects guest-only routes purely on cookie presence (to avoid stale-cookie loops).
+  - **`(app)/layout.tsx`**: enforces `requireAuthenticatedSession(locale)` once for all private app routes.
+  - **`(auth)/(guest)/layout.tsx`**: enforces `redirectIfAuthenticated(locale)` once for guest-only auth routes (`sign-in`, `sign-up`, `forgot-password`, `reset-password`), leaving hybrid auth pages such as `/verify-email` directly under `(auth)/`.
 - **`src/features/<feature>/`**: vertical business modules:
   - `<feature>.schemas.ts`: Zod schemas and shared DTO types (client/server).
-  - `views/`: Server Components (`async`) for real route pages (`<features>-list-view.tsx`, `<feature>-detail-view.tsx`; add `create`/`edit` views only when dedicated `/new` or `/edit` routes exist, otherwise reuse a dialog/form in `components/`). Wrap slow sub-trees in `<Suspense>`.
   - `components/`: Client Components (`"use client"`) only for interactive leaves, composed with `@/components/ui/*` (`shadcn`).
   - `hooks/`: *(optional)* client-only hooks reusable within the feature (prefer `useActionState`/`useTransition` directly for simple Server Action mutations).
-  - `server/`: all server logic for the feature:
-    - `<feature>.actions.ts`: `"use server"` adapter — checks session, validates input with Zod, delegates to `<feature>.server.ts`, and triggers `revalidatePath` / `updateTag` / `redirect`. (Do **not** add `import "server-only"` here so Client Components can import actions.)
-    - `<feature>-queries.server.ts`: DAL for RSC reads — `import "server-only"`, checks authorization inside each query, wraps shared reads in `React.cache()`, and returns minimal safe DTOs.
+  - `server/`: all feature-specific server logic:
+    - `<feature>.actions.ts`: `"use server"` adapter (when Server Actions are needed) — checks session, validates input with Zod, delegates to `<feature>.server.ts`, and triggers `revalidatePath` / `updateTag` / `redirect`. (Do **not** add `import "server-only"` here so Client Components can import actions.)
+    - `<feature>-queries.server.ts`: feature DAL for RSC reads — `import "server-only"`, checks authorization inside each query, wraps shared reads in `React.cache()`, and returns minimal safe DTOs.
     - `<feature>.server.ts`: deep domain module — `import "server-only"`, business rules and Drizzle transactions without `next/headers`/`next/cache` coupling so Vitest can test it directly.
     - `<feature>.server.test.ts`: integration tests against `postgres-test` (`createTestDb()`).
-- **`src/db/`**, **`src/lib/`**, **`src/components/{ui,shared}/`**, **`src/hooks/`**: shared Drizzle schema/client, cross-cutting SDK helpers, UI primitives, and global hooks.
+- **`src/db/`**, **`src/lib/`**, **`src/components/{ui,shared}/`**, **`src/hooks/`**: shared Drizzle schema/client, cross-cutting SDK & global session helpers (`src/lib/session.server.ts` + `src/lib/session.types.ts`), UI primitives, and global hooks.
 
 ## 2. Boundary Rules
 
