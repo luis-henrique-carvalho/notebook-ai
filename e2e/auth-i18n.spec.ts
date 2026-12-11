@@ -170,7 +170,9 @@ test.describe("Auth & i18n end-to-end journeys", () => {
         name: `Welcome back, ${userName}`,
       }),
     ).toBeVisible();
-    await expect(page.getByText(email)).toBeVisible();
+    await expect(
+      page.getByRole("definition").filter({ hasText: email }),
+    ).toBeVisible();
     await expect(page.getByText("Verified", { exact: true })).toBeVisible();
 
     await assertNoHorizontalOverflow(page);
