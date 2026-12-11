@@ -1,6 +1,79 @@
 import React from "react";
 import Link from "next/link";
 
+const TECH_STACK = [
+  "⚡ Next.js 16 (Turbopack)",
+  "⚛️ React 19",
+  "🔒 NextAuth / Clerk",
+  "🗄️ Drizzle / Neon / Supabase",
+  "💳 Stripe / Lemon Squeezy",
+  "⏰ Inngest Jobs",
+  "📧 Resend API",
+];
+
+const FEATURES = [
+  {
+    icon: "🔒",
+    title: "Modular Authentication",
+    description:
+      "Pre-configured NextAuth, Clerk, or Better Auth with light-theme SignIn/SignUp pages and Proxy edge route restriction.",
+    tag: "OAuth & Sessions Ready",
+  },
+  {
+    icon: "🗄️",
+    title: "Type-Safe Database & ORM",
+    description:
+      "PostgreSQL, Neon Serverless Postgres, or Supabase powered by Drizzle ORM with schema push and studio migration scripts.",
+    tag: "Instant Schema Sync",
+  },
+  {
+    icon: "💳",
+    title: "Payments & Subscriptions",
+    description:
+      "Stripe and Lemon Squeezy pre-wired checkout handlers, customer portal links, and secure webhook event verification.",
+    tag: "Revenue Ready",
+  },
+  {
+    icon: "⏰",
+    title: "Background Jobs & Cron",
+    description:
+      "Inngest background workers and cron schedules to handle AI tasks, notifications, and heavy jobs outside request lifecycles.",
+    tag: "Serverless Queues",
+  },
+  {
+    icon: "📧",
+    title: "Transactional Emails",
+    description:
+      "Resend and SendGrid API clients with clean endpoint wrappers for welcome emails, magic links, and billing alerts.",
+    tag: "High Deliverability",
+  },
+  {
+    icon: "🎨",
+    title: "Modern Styling & UI",
+    description:
+      "Tailwind CSS v4, Shadcn UI components, DaisyUI, or FlyonUI with responsive dark and light modes out of the box.",
+    tag: "Tailwind + Radix",
+  },
+];
+
+const STEPS = [
+  {
+    number: "1",
+    heading: "Scaffold Stack",
+    text: "Run the CLI and select your database, auth, UI library, and payment gateway.",
+  },
+  {
+    number: "2",
+    heading: "Configure Keys",
+    text: "Fill in your API credentials in the pre-generated .env file.",
+  },
+  {
+    number: "3",
+    heading: "Ship to Production",
+    text: "Deploy seamlessly to Vercel, Railway, or AWS with standard Next.js build scripts.",
+  },
+];
+
 export default function Home() {
   return (
     <div style={styles.wrapper}>
@@ -101,13 +174,11 @@ export default function Home() {
         <div id="stack" style={styles.stackBanner}>
           <span style={styles.stackLabel}>POWERED BY MODERN TECH STACK</span>
           <div style={styles.stackPills}>
-            <span style={styles.stackPill}>⚡ Next.js 16 (Turbopack)</span>
-            <span style={styles.stackPill}>⚛️ React 19</span>
-            <span style={styles.stackPill}>🔒 NextAuth / Clerk</span>
-            <span style={styles.stackPill}>🗄️ Drizzle / Neon / Supabase</span>
-            <span style={styles.stackPill}>💳 Stripe / Lemon Squeezy</span>
-            <span style={styles.stackPill}>⏰ Inngest Jobs</span>
-            <span style={styles.stackPill}>📧 Resend API</span>
+            {TECH_STACK.map((item) => (
+              <span key={item} style={styles.stackPill}>
+                {item}
+              </span>
+            ))}
           </div>
         </div>
       </section>
@@ -126,71 +197,14 @@ export default function Home() {
         </div>
 
         <div style={styles.featuresGrid}>
-          {/* Feature 1 */}
-          <div style={styles.featureCard}>
-            <div style={styles.featureIconBox}>🔒</div>
-            <h3 style={styles.featureTitle}>Modular Authentication</h3>
-            <p style={styles.featureDescription}>
-              Pre-configured NextAuth, Clerk, or Better Auth with light-theme
-              SignIn/SignUp pages and Proxy edge route restriction.
-            </p>
-            <div style={styles.featureTag}>OAuth & Sessions Ready</div>
-          </div>
-
-          {/* Feature 2 */}
-          <div style={styles.featureCard}>
-            <div style={styles.featureIconBox}>🗄️</div>
-            <h3 style={styles.featureTitle}>Type-Safe Database & ORM</h3>
-            <p style={styles.featureDescription}>
-              PostgreSQL, Neon Serverless Postgres, or Supabase powered by
-              Drizzle ORM with schema push and studio migration scripts.
-            </p>
-            <div style={styles.featureTag}>Instant Schema Sync</div>
-          </div>
-
-          {/* Feature 3 */}
-          <div style={styles.featureCard}>
-            <div style={styles.featureIconBox}>💳</div>
-            <h3 style={styles.featureTitle}>Payments & Subscriptions</h3>
-            <p style={styles.featureDescription}>
-              Stripe and Lemon Squeezy pre-wired checkout handlers, customer
-              portal links, and secure webhook event verification.
-            </p>
-            <div style={styles.featureTag}>Revenue Ready</div>
-          </div>
-
-          {/* Feature 4 */}
-          <div style={styles.featureCard}>
-            <div style={styles.featureIconBox}>⏰</div>
-            <h3 style={styles.featureTitle}>Background Jobs & Cron</h3>
-            <p style={styles.featureDescription}>
-              Inngest background workers and cron schedules to handle AI tasks,
-              notifications, and heavy jobs outside request lifecycles.
-            </p>
-            <div style={styles.featureTag}>Serverless Queues</div>
-          </div>
-
-          {/* Feature 5 */}
-          <div style={styles.featureCard}>
-            <div style={styles.featureIconBox}>📧</div>
-            <h3 style={styles.featureTitle}>Transactional Emails</h3>
-            <p style={styles.featureDescription}>
-              Resend and SendGrid API clients with clean endpoint wrappers for
-              welcome emails, magic links, and billing alerts.
-            </p>
-            <div style={styles.featureTag}>High Deliverability</div>
-          </div>
-
-          {/* Feature 6 */}
-          <div style={styles.featureCard}>
-            <div style={styles.featureIconBox}>🎨</div>
-            <h3 style={styles.featureTitle}>Modern Styling & UI</h3>
-            <p style={styles.featureDescription}>
-              Tailwind CSS v4, Shadcn UI components, DaisyUI, or FlyonUI with
-              responsive dark and light modes out of the box.
-            </p>
-            <div style={styles.featureTag}>Tailwind + Radix</div>
-          </div>
+          {FEATURES.map((feature) => (
+            <div key={feature.title} style={styles.featureCard}>
+              <div style={styles.featureIconBox}>{feature.icon}</div>
+              <h3 style={styles.featureTitle}>{feature.title}</h3>
+              <p style={styles.featureDescription}>{feature.description}</p>
+              <div style={styles.featureTag}>{feature.tag}</div>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -199,30 +213,13 @@ export default function Home() {
         <div style={styles.stepsCard}>
           <h2 style={styles.stepsTitle}>Get Started in 3 Simple Steps</h2>
           <div style={styles.stepsGrid}>
-            <div style={styles.stepItem}>
-              <div style={styles.stepNumber}>1</div>
-              <h4 style={styles.stepHeading}>Scaffold Stack</h4>
-              <p style={styles.stepText}>
-                Run the CLI and select your database, auth, UI library, and
-                payment gateway.
-              </p>
-            </div>
-            <div style={styles.stepItem}>
-              <div style={styles.stepNumber}>2</div>
-              <h4 style={styles.stepHeading}>Configure Keys</h4>
-              <p style={styles.stepText}>
-                Fill in your API credentials in the pre-generated{" "}
-                <code>.env</code> file.
-              </p>
-            </div>
-            <div style={styles.stepItem}>
-              <div style={styles.stepNumber}>3</div>
-              <h4 style={styles.stepHeading}>Ship to Production</h4>
-              <p style={styles.stepText}>
-                Deploy seamlessly to Vercel, Railway, or AWS with standard
-                Next.js build scripts.
-              </p>
-            </div>
+            {STEPS.map((step) => (
+              <div key={step.number} style={styles.stepItem}>
+                <div style={styles.stepNumber}>{step.number}</div>
+                <h4 style={styles.stepHeading}>{step.heading}</h4>
+                <p style={styles.stepText}>{step.text}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
