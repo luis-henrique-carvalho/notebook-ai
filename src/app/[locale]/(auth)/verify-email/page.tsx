@@ -1,9 +1,8 @@
-// shadcn-ignore: thin App Router wrapper delegating to feature view
+// shadcn-ignore: thin App Router wrapper delegating to VerifyEmailCard
 import type { Metadata } from "next";
-import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { VerifyEmailView } from "@/features/auth/views/verify-email-view";
-import { routing } from "@/i18n/routing";
+import { VerifyEmailCard } from "@/features/auth/components/verify-email-card";
+import { resolveAppLocale } from "@/i18n/routing";
 
 /**
  * Resolves localized metadata for the verify-email route.
@@ -14,11 +13,8 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const resolvedLocale = hasLocale(routing.locales, locale)
-    ? locale
-    : routing.defaultLocale;
   const t = await getTranslations({
-    locale: resolvedLocale,
+    locale: resolveAppLocale(locale),
     namespace: "Auth.verifyEmail",
   });
 
@@ -29,7 +25,7 @@ export async function generateMetadata({
 }
 
 /**
- * Localized verify-email page.
+ * Localized verify-email page, remaining accessible after auto-sign-in verification.
  */
 export default async function VerifyEmailPage({
   params,
@@ -42,10 +38,7 @@ export default async function VerifyEmailPage({
     params,
     searchParams,
   ]);
-  const resolvedLocale = hasLocale(routing.locales, locale)
-    ? locale
-    : routing.defaultLocale;
-  setRequestLocale(resolvedLocale);
+  setRequestLocale(resolveAppLocale(locale));
 
   const email =
     typeof resolvedSearch.email === "string" ? resolvedSearch.email : undefined;
@@ -57,7 +50,7 @@ export default async function VerifyEmailPage({
     typeof resolvedSearch.error === "string" ? resolvedSearch.error : undefined;
 
   return (
-    <VerifyEmailView
+    <VerifyEmailCard
       email={email}
       verified={verified}
       token={token}

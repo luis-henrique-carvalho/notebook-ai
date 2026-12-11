@@ -14,3 +14,10 @@ export type AppLocale = (typeof routing.locales)[number];
 export function isAppLocale(value: string): value is AppLocale {
   return (routing.locales as readonly string[]).includes(value);
 }
+
+/**
+ * Resolves an incoming locale string to a supported `AppLocale`, falling back to `routing.defaultLocale`.
+ */
+export function resolveAppLocale(locale: string): AppLocale {
+  return isAppLocale(locale) ? locale : routing.defaultLocale;
+}

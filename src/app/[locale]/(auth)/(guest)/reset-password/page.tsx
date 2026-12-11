@@ -1,9 +1,8 @@
-// shadcn-ignore: thin App Router wrapper delegating to feature view
+// shadcn-ignore: thin App Router wrapper delegating to ResetPasswordForm
 import type { Metadata } from "next";
-import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ResetPasswordView } from "@/features/auth/views/reset-password-view";
-import { routing } from "@/i18n/routing";
+import { ResetPasswordForm } from "@/features/auth/components/reset-password-form";
+import { resolveAppLocale } from "@/i18n/routing";
 
 /**
  * Resolves localized metadata for the reset-password route.
@@ -14,11 +13,8 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const resolvedLocale = hasLocale(routing.locales, locale)
-    ? locale
-    : routing.defaultLocale;
   const t = await getTranslations({
-    locale: resolvedLocale,
+    locale: resolveAppLocale(locale),
     namespace: "Auth.resetPassword",
   });
 
@@ -29,7 +25,7 @@ export async function generateMetadata({
 }
 
 /**
- * Localized reset-password page.
+ * Localized guest-only reset-password page.
  */
 export default async function ResetPasswordPage({
   params,
@@ -42,21 +38,12 @@ export default async function ResetPasswordPage({
     params,
     searchParams,
   ]);
-  const resolvedLocale = hasLocale(routing.locales, locale)
-    ? locale
-    : routing.defaultLocale;
-  setRequestLocale(resolvedLocale);
+  setRequestLocale(resolveAppLocale(locale));
 
   const token =
     typeof resolvedSearch.token === "string" ? resolvedSearch.token : undefined;
   const errorCode =
     typeof resolvedSearch.error === "string" ? resolvedSearch.error : undefined;
 
-  return (
-    <ResetPasswordView
-      locale={resolvedLocale}
-      token={token}
-      errorCode={errorCode}
-    />
-  );
+  return <ResetPasswordForm token={token} errorCode={errorCode} />;
 }

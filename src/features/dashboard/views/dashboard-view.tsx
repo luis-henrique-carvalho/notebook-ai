@@ -17,7 +17,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { Separator } from "@/components/ui/separator";
-import { requireAuthenticatedSession } from "@/features/auth/server/auth-queries.server";
+import { requireAuthenticatedSession } from "@/lib/session.server";
 import { SignOutButton } from "@/features/dashboard/components/sign-out-button";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";

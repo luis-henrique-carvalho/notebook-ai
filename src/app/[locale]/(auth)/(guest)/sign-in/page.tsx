@@ -1,9 +1,8 @@
-// shadcn-ignore: thin App Router wrapper delegating to feature view
+// shadcn-ignore: thin App Router wrapper delegating to SignInForm
 import type { Metadata } from "next";
-import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { SignInView } from "@/features/auth/views/sign-in-view";
-import { routing } from "@/i18n/routing";
+import { SignInForm } from "@/features/auth/components/sign-in-form";
+import { resolveAppLocale } from "@/i18n/routing";
 
 /**
  * Resolves localized metadata for the sign-in route.
@@ -14,11 +13,8 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const resolvedLocale = hasLocale(routing.locales, locale)
-    ? locale
-    : routing.defaultLocale;
   const t = await getTranslations({
-    locale: resolvedLocale,
+    locale: resolveAppLocale(locale),
     namespace: "Auth.signIn",
   });
 
@@ -29,7 +25,7 @@ export async function generateMetadata({
 }
 
 /**
- * Localized sign-in page.
+ * Localized guest-only sign-in page.
  */
 export default async function SignInPage({
   params,
@@ -42,10 +38,7 @@ export default async function SignInPage({
     params,
     searchParams,
   ]);
-  const resolvedLocale = hasLocale(routing.locales, locale)
-    ? locale
-    : routing.defaultLocale;
-  setRequestLocale(resolvedLocale);
+  setRequestLocale(resolveAppLocale(locale));
 
   const callbackUrl =
     typeof resolvedSearch.callbackUrl === "string"
@@ -53,11 +46,5 @@ export default async function SignInPage({
       : undefined;
   const resetSuccess = resolvedSearch.reset === "success";
 
-  return (
-    <SignInView
-      locale={resolvedLocale}
-      callbackUrl={callbackUrl}
-      resetSuccess={resetSuccess}
-    />
-  );
+  return <SignInForm callbackUrl={callbackUrl} resetSuccess={resetSuccess} />;
 }

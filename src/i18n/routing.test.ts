@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import enMessages from "../../messages/en.json";
 import ptBrMessages from "../../messages/pt-BR.json";
-import { isAppLocale, routing } from "@/i18n/routing";
+import { isAppLocale, resolveAppLocale, routing } from "@/i18n/routing";
 
 function collectLeafKeys(
   record: Record<string, unknown>,
@@ -45,6 +45,14 @@ describe("i18n routing and message catalogs", () => {
     expect(isAppLocale("pt")).toBe(false);
     expect(isAppLocale("es")).toBe(false);
     expect(isAppLocale("")).toBe(false);
+  });
+
+  it("resolves supported locales and falls back to defaultLocale in resolveAppLocale", () => {
+    expect(resolveAppLocale("en")).toBe("en");
+    expect(resolveAppLocale("pt-BR")).toBe("pt-BR");
+    expect(resolveAppLocale("pt")).toBe("en");
+    expect(resolveAppLocale("fr")).toBe("en");
+    expect(resolveAppLocale("")).toBe("en");
   });
 
   it("maintains identical keys and placeholders between en and pt-BR catalogs", () => {

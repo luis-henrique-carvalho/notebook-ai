@@ -15,28 +15,26 @@ vi.mock("@/i18n/navigation", () => ({
 }));
 
 const mockGetSession = vi.fn();
-const mockSignOut = vi.fn();
 vi.mock("@/lib/auth", () => ({
   auth: {
     api: {
       getSession: (...args: unknown[]) => mockGetSession(...args),
-      signOut: (...args: unknown[]) => mockSignOut(...args),
     },
   },
 }));
 
-import { signOutAction } from "./auth.actions";
 import {
   getCurrentSession,
+  redirectIfAuthenticated,
   requireAuthenticatedSession,
-} from "./auth-queries.server";
+} from "./session.server";
 
-describe("auth-queries.server and auth.actions", () => {
+describe("session.server", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it("returns mapped AuthSessionDTO when Better Auth session exists", async () => {
+  it("returns mapped SessionDTO when Better Auth session exists", async () => {
     const expiresAt = new Date("2030-01-01T00:00:00.000Z");
     mockGetSession.mockResolvedValueOnce({
       user: {
@@ -109,16 +107,34 @@ describe("auth-queries.server and auth.actions", () => {
     expect(mockRedirect).not.toHaveBeenCalled();
   });
 
-  it("calls auth.api.signOut and redirects to localized sign-in in signOutAction", async () => {
-    mockSignOut.mockResolvedValueOnce({ success: true });
+  it("redirects authenticated callers to dashboard in redirectIfAuthenticated", async () => {
+    mockGetSession.mockResolvedValueOnce({
+      user: {
+        id: "usr_3",
+        name: "Katherine Johnson",
+        email: "katherine@example.com",
+        emailVerified: true,
+        image: null,
+      },
+      session: {
+        id: "sess_3",
+        expiresAt: "2030-01-01T00:00:00.000Z",
+      },
+    });
 
-    await expect(signOutAction("pt-BR")).rejects.toThrow(
-      "NEXT_REDIRECT:pt-BR:/sign-in",
+    await expect(redirectIfAuthenticated("pt-BR")).rejects.toThrow(
+      "NEXT_REDIRECT:pt-BR:/dashboard",
     );
-    expect(mockSignOut).toHaveBeenCalledTimes(1);
     expect(mockRedirect).toHaveBeenCalledWith({
-      href: "/sign-in",
+      href: "/dashboard",
       locale: "pt-BR",
     });
+  });
+
+  it("allows unauthenticated callers through redirectIfAuthenticated", async () => {
+    mockGetSession.mockResolvedValueOnce(null);
+
+    await expect(redirectIfAuthenticated("en")).resolves.toBeUndefined();
+    expect(mockRedirect).not.toHaveBeenCalled();
   });
 });

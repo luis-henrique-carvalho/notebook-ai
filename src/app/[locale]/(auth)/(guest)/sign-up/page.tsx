@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { SignUpView } from "@/features/auth/views/sign-up-view";
-import { routing } from "@/i18n/routing";
+import { SignUpForm } from "@/features/auth/components/sign-up-form";
+import { resolveAppLocale } from "@/i18n/routing";
 
 /**
  * Resolves localized metadata for the sign-up route.
@@ -13,11 +12,8 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const resolvedLocale = hasLocale(routing.locales, locale)
-    ? locale
-    : routing.defaultLocale;
   const t = await getTranslations({
-    locale: resolvedLocale,
+    locale: resolveAppLocale(locale),
     namespace: "Auth.signUp",
   });
 
@@ -28,7 +24,7 @@ export async function generateMetadata({
 }
 
 /**
- * Localized sign-up page.
+ * Localized guest-only sign-up page.
  */
 export default async function SignUpPage({
   params,
@@ -36,10 +32,7 @@ export default async function SignUpPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const resolvedLocale = hasLocale(routing.locales, locale)
-    ? locale
-    : routing.defaultLocale;
-  setRequestLocale(resolvedLocale);
+  setRequestLocale(resolveAppLocale(locale));
 
-  return <SignUpView locale={resolvedLocale} />;
+  return <SignUpForm />;
 }

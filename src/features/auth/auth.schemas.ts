@@ -32,20 +32,6 @@ export type AuthErrorKey = (typeof AUTH_ERROR_KEYS)[number];
 
 export type AuthValidationTranslator = (key: AuthValidationKey) => string;
 
-export interface AuthSessionDTO {
-  user: {
-    id: string;
-    name: string;
-    email: string;
-    emailVerified: boolean;
-    image: string | null;
-  };
-  session: {
-    id: string;
-    expiresAt: Date;
-  };
-}
-
 const KNOWN_AUTH_ERROR_KEYS: ReadonlySet<string> = new Set(AUTH_ERROR_KEYS);
 
 const defaultTranslator: AuthValidationTranslator = (key) => key;

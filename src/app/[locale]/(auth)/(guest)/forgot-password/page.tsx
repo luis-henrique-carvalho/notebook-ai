@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ForgotPasswordView } from "@/features/auth/views/forgot-password-view";
-import { routing } from "@/i18n/routing";
+import { ForgotPasswordForm } from "@/features/auth/components/forgot-password-form";
+import { resolveAppLocale } from "@/i18n/routing";
 
 /**
  * Resolves localized metadata for the forgot-password route.
@@ -13,11 +12,8 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const resolvedLocale = hasLocale(routing.locales, locale)
-    ? locale
-    : routing.defaultLocale;
   const t = await getTranslations({
-    locale: resolvedLocale,
+    locale: resolveAppLocale(locale),
     namespace: "Auth.forgotPassword",
   });
 
@@ -28,7 +24,7 @@ export async function generateMetadata({
 }
 
 /**
- * Localized forgot-password page.
+ * Localized guest-only forgot-password page.
  */
 export default async function ForgotPasswordPage({
   params,
@@ -36,10 +32,7 @@ export default async function ForgotPasswordPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const resolvedLocale = hasLocale(routing.locales, locale)
-    ? locale
-    : routing.defaultLocale;
-  setRequestLocale(resolvedLocale);
+  setRequestLocale(resolveAppLocale(locale));
 
-  return <ForgotPasswordView locale={resolvedLocale} />;
+  return <ForgotPasswordForm />;
 }

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { DashboardView } from "@/features/dashboard/views/dashboard-view";
-import { routing } from "@/i18n/routing";
+import { resolveAppLocale, routing } from "@/i18n/routing";
 
 /**
  * Resolves localized metadata for the protected dashboard route.
@@ -15,11 +15,8 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const resolvedLocale = hasLocale(routing.locales, locale)
-    ? locale
-    : routing.defaultLocale;
   const t = await getTranslations({
-    locale: resolvedLocale,
+    locale: resolveAppLocale(locale),
     namespace: "Dashboard.metadata",
   });
 

@@ -5,26 +5,64 @@ import { isAppLocale, routing, type AppLocale } from "@/i18n/routing";
 
 const handleI18nRouting = createMiddleware(routing);
 
-function extractProtectedLocale(pathname: string): AppLocale | null {
-  const segments = pathname.split("/");
-  const maybeLocale = segments[1];
+export const PROTECTED_ROUTE_PREFIXES = ["/dashboard"] as const;
+
+export const GUEST_ONLY_ROUTES = [
+  "/sign-in",
+  "/sign-up",
+  "/forgot-password",
+  "/reset-password",
+] as const;
+
+export type LocalizedRouteKind = "protected" | "guestOnly" | "public";
+
+export interface LocalizedRouteClassification {
+  locale: AppLocale;
+  kind: LocalizedRouteKind;
+}
+
+function matchesRoutePrefix(subpath: string, prefix: string): boolean {
+  return subpath === prefix || subpath.startsWith(`${prefix}/`);
+}
+
+/**
+ * Classifies a localized pathname into protected, guest-only, or public/hybrid (`/` and `/verify-email`).
+ */
+export function classifyLocalizedRoute(
+  pathname: string,
+): LocalizedRouteClassification | null {
+  const maybeLocale = pathname.split("/")[1];
   if (!maybeLocale || !isAppLocale(maybeLocale)) {
     return null;
   }
 
   const localizedSubpath = pathname.slice(`/${maybeLocale}`.length) || "/";
+
   if (
-    localizedSubpath === "/dashboard" ||
-    localizedSubpath.startsWith("/dashboard/")
+    PROTECTED_ROUTE_PREFIXES.some((prefix) =>
+      matchesRoutePrefix(localizedSubpath, prefix),
+    )
   ) {
-    return maybeLocale;
+    return { locale: maybeLocale, kind: "protected" };
   }
 
-  return null;
+  if (
+    GUEST_ONLY_ROUTES.some((route) =>
+      matchesRoutePrefix(localizedSubpath, route),
+    )
+  ) {
+    return { locale: maybeLocale, kind: "guestOnly" };
+  }
+
+  return { locale: maybeLocale, kind: "public" };
 }
 
 /**
- * Combines next-intl locale routing with an optimistic Better Auth session guard for dashboard routes.
+ * Combines next-intl locale routing with an optimistic Better Auth session guard.
+ *
+ * Only `"protected"` routes without a session cookie are redirected here; `"guestOnly"`
+ * redirects are intentionally left to `(auth)/(guest)/layout.tsx`'s authoritative
+ * `redirectIfAuthenticated` DAL check to avoid stale-cookie infinite redirect loops.
  */
 export function proxy(request: NextRequest) {
   const intlResponse = handleI18nRouting(request);
@@ -33,8 +71,8 @@ export function proxy(request: NextRequest) {
     return intlResponse;
   }
 
-  const protectedLocale = extractProtectedLocale(request.nextUrl.pathname);
-  if (!protectedLocale) {
+  const route = classifyLocalizedRoute(request.nextUrl.pathname);
+  if (!route || route.kind !== "protected") {
     return intlResponse;
   }
 
@@ -45,7 +83,7 @@ export function proxy(request: NextRequest) {
 
   const callbackUrl = `${request.nextUrl.pathname}${request.nextUrl.search}`;
   const signInUrl = new URL(
-    `/${protectedLocale}/sign-in?callbackUrl=${encodeURIComponent(callbackUrl)}`,
+    `/${route.locale}/sign-in?callbackUrl=${encodeURIComponent(callbackUrl)}`,
     request.url,
   );
   const redirectResponse = NextResponse.redirect(signInUrl);

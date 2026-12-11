@@ -28,7 +28,12 @@ vi.mock("next-intl/middleware", () => ({
     },
 }));
 
-import { proxy } from "./proxy";
+import {
+  classifyLocalizedRoute,
+  GUEST_ONLY_ROUTES,
+  PROTECTED_ROUTE_PREFIXES,
+  proxy,
+} from "./proxy";
 
 function buildRequest(
   path: string,
@@ -36,6 +41,73 @@ function buildRequest(
 ): NextRequest {
   return new NextRequest(new URL(path, "http://localhost:3000"), { headers });
 }
+
+describe("classifyLocalizedRoute", () => {
+  it("exposes explicit protected and guest-only route groups", () => {
+    expect(PROTECTED_ROUTE_PREFIXES).toEqual(["/dashboard"]);
+    expect(GUEST_ONLY_ROUTES).toEqual([
+      "/sign-in",
+      "/sign-up",
+      "/forgot-password",
+      "/reset-password",
+    ]);
+  });
+
+  it("classifies protected routes and subpaths", () => {
+    expect(classifyLocalizedRoute("/en/dashboard")).toEqual({
+      locale: "en",
+      kind: "protected",
+    });
+    expect(classifyLocalizedRoute("/pt-BR/dashboard/notes")).toEqual({
+      locale: "pt-BR",
+      kind: "protected",
+    });
+  });
+
+  it("classifies guest-only auth routes", () => {
+    expect(classifyLocalizedRoute("/en/sign-in")).toEqual({
+      locale: "en",
+      kind: "guestOnly",
+    });
+    expect(classifyLocalizedRoute("/pt-BR/sign-up")).toEqual({
+      locale: "pt-BR",
+      kind: "guestOnly",
+    });
+    expect(classifyLocalizedRoute("/en/forgot-password")).toEqual({
+      locale: "en",
+      kind: "guestOnly",
+    });
+    expect(classifyLocalizedRoute("/pt-BR/reset-password")).toEqual({
+      locale: "pt-BR",
+      kind: "guestOnly",
+    });
+  });
+
+  it("classifies landing and /verify-email as public routes", () => {
+    expect(classifyLocalizedRoute("/en")).toEqual({
+      locale: "en",
+      kind: "public",
+    });
+    expect(classifyLocalizedRoute("/pt-BR/")).toEqual({
+      locale: "pt-BR",
+      kind: "public",
+    });
+    expect(classifyLocalizedRoute("/en/verify-email")).toEqual({
+      locale: "en",
+      kind: "public",
+    });
+    expect(classifyLocalizedRoute("/pt-BR/verify-email")).toEqual({
+      locale: "pt-BR",
+      kind: "public",
+    });
+  });
+
+  it("returns null for unlocalized paths", () => {
+    expect(classifyLocalizedRoute("/dashboard")).toBeNull();
+    expect(classifyLocalizedRoute("/verify-email")).toBeNull();
+    expect(classifyLocalizedRoute("/fr/dashboard")).toBeNull();
+  });
+});
 
 describe("proxy", () => {
   it("redirects unlocalized /dashboard requests to the localized path first", () => {
@@ -99,5 +171,23 @@ describe("proxy", () => {
     );
     expect(withStaleCookie.headers.get("location")).toBeNull();
     expect(withStaleCookie.status).toBe(200);
+  });
+
+  it("allows guest-only and /verify-email routes through regardless of session cookie", () => {
+    for (const path of [
+      "/en/sign-up",
+      "/pt-BR/forgot-password",
+      "/en/reset-password",
+      "/en/verify-email",
+      "/pt-BR/verify-email",
+    ]) {
+      const response = proxy(
+        buildRequest(path, {
+          cookie: "better-auth.session_token=test-token",
+        }),
+      );
+      expect(response.headers.get("location")).toBeNull();
+      expect(response.status).toBe(200);
+    }
   });
 });
