@@ -26,6 +26,10 @@ Issues and specs are tracked as local markdown files under `.scratch/`. See `doc
 
 Single-context layout (`GLOSSARY.md` and `docs/adr/` at the repo root). See `docs/agents/domain.md`.
 
+### Architecture & boundaries
+
+Vertical features under `src/features/<feature>/` (Next.js 16 App Router, RSC + DAL + Server Actions + Drizzle). See `docs/agents/architecture.md`.
+
 ### Antigravity workflow & subagents
 
 Main flow (`/grill-with-docs` → `/to-spec` → `/to-tickets` → `/implement` or `/implement-spec` → Alibaba OCR review → `/pr` → `/retro`) and subagent routing (`codebase-researcher`, `backend-builder`, `frontend-builder`, `test-verifier`). See `docs/agents/workflow.md`.

@@ -85,6 +85,37 @@ const eslintConfig = defineConfig([
     },
   },
   {
+    files: [
+      "src/features/*/components/**",
+      "src/features/*/hooks/**",
+      "src/components/**",
+      "src/hooks/**",
+    ],
+    ignores: ["**/*.test.{ts,tsx}", "**/*.spec.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "@/db",
+                "@/db/*",
+                "**/*.server",
+                "**/*.server.*",
+                "drizzle-orm",
+                "drizzle-orm/*",
+                "postgres",
+              ],
+              message:
+                "Client/UI code cannot import server modules, Drizzle, or database clients directly. Use Server Actions (*.actions.ts) or pass DTOs from Server Components.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ["**/*.test.{ts,tsx}", "**/*.spec.{ts,tsx}"],
     rules: {
       "react/no-multi-comp": "off",
