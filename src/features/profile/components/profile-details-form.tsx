@@ -1,10 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { type ChangeEvent, useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircleIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,23 +24,47 @@ import {
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
+import { AvatarUploadField } from "@/features/profile/components/avatar-upload-field";
 import {
+  AVATAR_ALLOWED_MIMES,
+  AVATAR_MAX_BYTES,
   createProfileDetailsSchema,
   mapProfileErrorCode,
   type ProfileDetailsInput,
 } from "@/features/profile/profile.schemas";
+import { uploadAvatarAction } from "@/features/profile/server/profile.actions";
 import { useRouter } from "@/i18n/navigation";
 import { authClient } from "@/lib/auth-client";
 import type { SessionUser } from "@/lib/session.types";
 
+function getAvatarFileError(
+  file: File,
+): "UNSUPPORTED_MIME" | "EMPTY_FILE" | "FILE_TOO_LARGE" | null {
+  if (
+    !AVATAR_ALLOWED_MIMES.includes(
+      file.type as (typeof AVATAR_ALLOWED_MIMES)[number],
+    )
+  ) {
+    return "UNSUPPORTED_MIME";
+  }
+  if (file.size === 0) {
+    return "EMPTY_FILE";
+  }
+  if (file.size > AVATAR_MAX_BYTES) {
+    return "FILE_TOO_LARGE";
+  }
+  return null;
+}
+
 /**
- * Form allowing the signed-in user to update display name and avatar URL via Better Auth.
+ * Form allowing the signed-in user to update display name, upload an avatar, or set an avatar URL.
  */
 export function ProfileDetailsForm({ user }: { user: SessionUser }) {
   const router = useRouter();
   const t = useTranslations("Profile.details");
   const tErrors = useTranslations("Profile.errors");
   const [serverError, setServerError] = useState<string | null>(null);
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
 
   const schema = useMemo(
     () =>
@@ -58,6 +82,46 @@ export function ProfileDetailsForm({ user }: { user: SessionUser }) {
       image: user.image ?? "",
     },
   });
+
+  const watchedName = useWatch({ control: form.control, name: "name" });
+  const watchedImage = useWatch({ control: form.control, name: "image" });
+
+  async function handleAvatarFileChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) {
+      return;
+    }
+
+    setServerError(null);
+    const fileError = getAvatarFileError(file);
+    if (fileError) {
+      setServerError(tErrors(fileError));
+      return;
+    }
+
+    setIsUploadingAvatar(true);
+    try {
+      const formData = new FormData();
+      formData.set("file", file);
+      const result = await uploadAvatarAction(formData);
+      if (!result.ok) {
+        setServerError(tErrors(result.errorCode));
+        return;
+      }
+
+      form.setValue("image", result.imageUrl, { shouldValidate: true });
+      toast.add({
+        type: "success",
+        title: t("avatarUploadSuccessToast"),
+      });
+      router.refresh();
+    } catch {
+      setServerError(tErrors("GENERIC"));
+    } finally {
+      setIsUploadingAvatar(false);
+    }
+  }
 
   async function onSubmit(values: ProfileDetailsInput) {
     setServerError(null);
@@ -100,6 +164,13 @@ export function ProfileDetailsForm({ user }: { user: SessionUser }) {
               </Alert>
             ) : null}
 
+            <AvatarUploadField
+              name={watchedName || user.name}
+              imageUrl={watchedImage}
+              isUploading={isUploadingAvatar}
+              onFileChange={handleAvatarFileChange}
+            />
+
             <Controller
               control={form.control}
               name="name"
@@ -134,7 +205,7 @@ export function ProfileDetailsForm({ user }: { user: SessionUser }) {
                   <Input
                     {...field}
                     id="profile-image"
-                    type="url"
+                    type="text"
                     placeholder={t("imagePlaceholder")}
                     aria-invalid={fieldState.invalid}
                   />
@@ -149,7 +220,7 @@ export function ProfileDetailsForm({ user }: { user: SessionUser }) {
             <Button
               type="submit"
               className="w-fit"
-              disabled={form.formState.isSubmitting}
+              disabled={form.formState.isSubmitting || isUploadingAvatar}
             >
               {form.formState.isSubmitting ? (
                 <Spinner data-icon="inline-start" />

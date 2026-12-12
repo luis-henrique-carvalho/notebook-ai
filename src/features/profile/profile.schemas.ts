@@ -1,5 +1,13 @@
 import { z } from "zod";
 
+export const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
+export const AVATAR_MAX_BYTES_LABEL = "2 MB";
+export const AVATAR_ALLOWED_MIMES = [
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+] as const;
+
 export interface ProfileValidationMessages {
   nameRequired: string;
   invalidImageUrl: string;
@@ -8,7 +16,10 @@ export interface ProfileValidationMessages {
   passwordsMismatch: string;
 }
 
-function isValidHttpUrl(value: string): boolean {
+function isValidAvatarReference(value: string): boolean {
+  if (value.startsWith("/api/storage/avatar/")) {
+    return true;
+  }
   try {
     const parsed = new URL(value);
     return parsed.protocol === "http:" || parsed.protocol === "https:";
@@ -29,11 +40,20 @@ export function createProfileDetailsSchema(
       .string()
       .trim()
       .refine(
-        (value) => value.length === 0 || isValidHttpUrl(value),
+        (value) => value.length === 0 || isValidAvatarReference(value),
         messages.invalidImageUrl,
       ),
   });
 }
+
+export const presignedUploadSchema = z.object({
+  folder: z.string().trim().min(1).max(64),
+  fileName: z.string().trim().min(1).max(128),
+  contentType: z.string().trim().min(1).max(128),
+  expiresInSeconds: z.number().int().min(30).max(3600).optional(),
+});
+
+export type PresignedUploadActionInput = z.infer<typeof presignedUploadSchema>;
 
 export type ProfileDetailsInput = z.infer<
   ReturnType<typeof createProfileDetailsSchema>
