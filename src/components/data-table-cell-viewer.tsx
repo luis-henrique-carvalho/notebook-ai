@@ -1,15 +1,11 @@
 "use client";
 
-import { TrendingUpIcon } from "lucide-react";
-import { Area, AreaChart, CartesianGrid, XAxis } from "recharts";
+import * as React from "react";
+import { useTranslations } from "next-intl";
 import type { DashboardTableRow } from "@/components/data-table-schema";
+import { ViewerTrafficPreview } from "@/components/data-table-viewer-preview";
 import { Button } from "@/components/ui/button";
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig,
-} from "@/components/ui/chart";
+import type { ChartConfig } from "@/components/ui/chart";
 import {
   Drawer,
   DrawerClose,
@@ -30,31 +26,78 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
 import { useIsMobile } from "@/hooks/use-mobile";
 
-const chartData = [
-  { month: "January", desktop: 186, mobile: 80 },
-  { month: "February", desktop: 305, mobile: 200 },
-  { month: "March", desktop: 237, mobile: 120 },
-  { month: "April", desktop: 73, mobile: 190 },
-  { month: "May", desktop: 209, mobile: 130 },
-  { month: "June", desktop: 214, mobile: 140 },
-];
+const rawChartData = [
+  { monthKey: "January", desktop: 186, mobile: 80 },
+  { monthKey: "February", desktop: 305, mobile: 200 },
+  { monthKey: "March", desktop: 237, mobile: 120 },
+  { monthKey: "April", desktop: 73, mobile: 190 },
+  { monthKey: "May", desktop: 209, mobile: 130 },
+  { monthKey: "June", desktop: 214, mobile: 140 },
+] as const;
 
-const chartConfig = {
-  desktop: {
-    label: "Desktop",
-    color: "var(--primary)",
-  },
-  mobile: {
-    label: "Mobile",
-    color: "var(--primary)",
-  },
-} satisfies ChartConfig;
+const TYPE_VALUES = [
+  "Table of Contents",
+  "Executive Summary",
+  "Technical Approach",
+  "Design",
+  "Capabilities",
+  "Focus Documents",
+  "Narrative",
+  "Cover Page",
+] as const;
+
+const STATUS_VALUES = ["Done", "In Progress", "Not Started"] as const;
 
 export function TableCellViewer({ item }: { item: DashboardTableRow }) {
+  const tTable = useTranslations("Dashboard.table");
+  const tChart = useTranslations("Dashboard.chart");
   const isMobile = useIsMobile();
+
+  const chartConfig = React.useMemo<ChartConfig>(
+    () => ({
+      desktop: {
+        label: tChart("series.desktop"),
+        color: "var(--primary)",
+      },
+      mobile: {
+        label: tChart("series.mobile"),
+        color: "var(--primary)",
+      },
+    }),
+    [tChart],
+  );
+
+  const chartData = React.useMemo(
+    () =>
+      rawChartData.map((entry) => ({
+        month: tTable(`viewer.months.${entry.monthKey}`),
+        desktop: entry.desktop,
+        mobile: entry.mobile,
+      })),
+    [tTable],
+  );
+
+  const typeItems = React.useMemo(
+    () =>
+      TYPE_VALUES.map((value) => ({
+        value,
+        label: tTable.has(`types.${value}`) ? tTable(`types.${value}`) : value,
+      })),
+    [tTable],
+  );
+
+  const statusItems = React.useMemo(
+    () =>
+      STATUS_VALUES.map((value) => ({
+        value,
+        label: tTable.has(`statuses.${value}`)
+          ? tTable(`statuses.${value}`)
+          : value,
+      })),
+    [tTable],
+  );
 
   return (
     <Drawer swipeDirection={isMobile ? "down" : "right"}>
@@ -71,133 +114,58 @@ export function TableCellViewer({ item }: { item: DashboardTableRow }) {
       <DrawerContent>
         <DrawerHeader className="gap-1">
           <DrawerTitle>{item.header}</DrawerTitle>
-          <DrawerDescription>
-            Showing total visitors for the last 6 months
-          </DrawerDescription>
+          <DrawerDescription>{tTable("viewer.description")}</DrawerDescription>
         </DrawerHeader>
         {/* shadcn-ignore: scroll */}
         <div className="flex flex-col gap-4 overflow-y-auto px-4 text-sm">
           {!isMobile && (
-            <>
-              <ChartContainer config={chartConfig}>
-                <AreaChart
-                  accessibilityLayer
-                  data={chartData}
-                  margin={{ left: 0, right: 10 }}
-                >
-                  <CartesianGrid vertical={false} />
-                  <XAxis
-                    dataKey="month"
-                    tickLine={false}
-                    axisLine={false}
-                    tickMargin={8}
-                    tickFormatter={(value) => value.slice(0, 3)}
-                    hide
-                  />
-                  <ChartTooltip
-                    cursor={false}
-                    content={<ChartTooltipContent indicator="dot" />}
-                  />
-                  <Area
-                    dataKey="mobile"
-                    type="natural"
-                    fill="var(--color-mobile)"
-                    fillOpacity={0.6}
-                    stroke="var(--color-mobile)"
-                    stackId="a"
-                  />
-                  <Area
-                    dataKey="desktop"
-                    type="natural"
-                    fill="var(--color-desktop)"
-                    fillOpacity={0.4}
-                    stroke="var(--color-desktop)"
-                    stackId="a"
-                  />
-                </AreaChart>
-              </ChartContainer>
-              <Separator />
-              <div className="grid gap-2">
-                <div className="flex gap-2 leading-none font-medium">
-                  Trending up by 5.2% this month{" "}
-                  <TrendingUpIcon className="size-4" />
-                </div>
-                <div className="text-muted-foreground">
-                  Showing total visitors for the last 6 months. This is just
-                  some random text to test the layout. It spans multiple lines
-                  and should wrap around.
-                </div>
-              </div>
-              <Separator />
-            </>
+            <ViewerTrafficPreview
+              chartConfig={chartConfig}
+              chartData={chartData}
+              trendSummary={tTable("viewer.trendSummary")}
+              trendDetails={tTable("viewer.trendDetails")}
+            />
           )}
           <form className="flex flex-col gap-4">
             <div className="flex flex-col gap-3">
-              <Label htmlFor="header">Header</Label>
+              <Label htmlFor="header">{tTable("columns.header")}</Label>
               <Input id="header" defaultValue={item.header} />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col gap-3">
-                <Label htmlFor="type">Type</Label>
-                <Select
-                  defaultValue={item.type}
-                  items={[
-                    { label: "Table of Contents", value: "Table of Contents" },
-                    { label: "Executive Summary", value: "Executive Summary" },
-                    {
-                      label: "Technical Approach",
-                      value: "Technical Approach",
-                    },
-                    { label: "Design", value: "Design" },
-                    { label: "Capabilities", value: "Capabilities" },
-                    { label: "Focus Documents", value: "Focus Documents" },
-                    { label: "Narrative", value: "Narrative" },
-                    { label: "Cover Page", value: "Cover Page" },
-                  ]}
-                >
+                <Label htmlFor="type">{tTable("columns.type")}</Label>
+                <Select defaultValue={item.type} items={typeItems}>
                   <SelectTrigger id="type" className="w-full">
-                    <SelectValue placeholder="Select a type" />
+                    <SelectValue
+                      placeholder={tTable("viewer.typePlaceholder")}
+                    />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
-                      <SelectItem value="Table of Contents">
-                        Table of Contents
-                      </SelectItem>
-                      <SelectItem value="Executive Summary">
-                        Executive Summary
-                      </SelectItem>
-                      <SelectItem value="Technical Approach">
-                        Technical Approach
-                      </SelectItem>
-                      <SelectItem value="Design">Design</SelectItem>
-                      <SelectItem value="Capabilities">Capabilities</SelectItem>
-                      <SelectItem value="Focus Documents">
-                        Focus Documents
-                      </SelectItem>
-                      <SelectItem value="Narrative">Narrative</SelectItem>
-                      <SelectItem value="Cover Page">Cover Page</SelectItem>
+                      {typeItems.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
                     </SelectGroup>
                   </SelectContent>
                 </Select>
               </div>
               <div className="flex flex-col gap-3">
-                <Label htmlFor="status">Status</Label>
-                <Select
-                  defaultValue={item.status}
-                  items={[
-                    { label: "Done", value: "Done" },
-                    { label: "In Progress", value: "In Progress" },
-                    { label: "Not Started", value: "Not Started" },
-                  ]}
-                >
+                <Label htmlFor="status">{tTable("columns.status")}</Label>
+                <Select defaultValue={item.status} items={statusItems}>
                   <SelectTrigger id="status" className="w-full">
-                    <SelectValue placeholder="Select a status" />
+                    <SelectValue
+                      placeholder={tTable("viewer.statusPlaceholder")}
+                    />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
-                      <SelectItem value="Done">Done</SelectItem>
-                      <SelectItem value="In Progress">In Progress</SelectItem>
-                      <SelectItem value="Not Started">Not Started</SelectItem>
+                      {statusItems.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
                     </SelectGroup>
                   </SelectContent>
                 </Select>
@@ -205,16 +173,16 @@ export function TableCellViewer({ item }: { item: DashboardTableRow }) {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col gap-3">
-                <Label htmlFor="target">Target</Label>
+                <Label htmlFor="target">{tTable("columns.target")}</Label>
                 <Input id="target" defaultValue={item.target} />
               </div>
               <div className="flex flex-col gap-3">
-                <Label htmlFor="limit">Limit</Label>
+                <Label htmlFor="limit">{tTable("columns.limit")}</Label>
                 <Input id="limit" defaultValue={item.limit} />
               </div>
             </div>
             <div className="flex flex-col gap-3">
-              <Label htmlFor="reviewer">Reviewer</Label>
+              <Label htmlFor="reviewer">{tTable("columns.reviewer")}</Label>
               <Select
                 defaultValue={item.reviewer}
                 items={[
@@ -224,7 +192,9 @@ export function TableCellViewer({ item }: { item: DashboardTableRow }) {
                 ]}
               >
                 <SelectTrigger id="reviewer" className="w-full">
-                  <SelectValue placeholder="Select a reviewer" />
+                  <SelectValue
+                    placeholder={tTable("viewer.reviewerPlaceholder")}
+                  />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
@@ -240,8 +210,10 @@ export function TableCellViewer({ item }: { item: DashboardTableRow }) {
           </form>
         </div>
         <DrawerFooter>
-          <Button>Submit</Button>
-          <DrawerClose render={<Button variant="outline" />}>Done</DrawerClose>
+          <Button>{tTable("viewer.submit")}</Button>
+          <DrawerClose render={<Button variant="outline" />}>
+            {tTable("viewer.done")}
+          </DrawerClose>
         </DrawerFooter>
       </DrawerContent>
     </Drawer>

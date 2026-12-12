@@ -4,10 +4,13 @@ import { nextCookies } from "better-auth/next-js";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
 import {
+  resolveLocaleFromRequest,
   sendPasswordResetEmailMessage,
   sendVerificationEmailMessage,
 } from "@/features/auth/server/auth-emails.server";
 import { runBeforeUserDeleteCleanup } from "@/features/auth/server/user-delete-cleanup.server";
+import { inngest } from "@/lib/inngest/client";
+import { USER_WELCOME_EVENT } from "@/lib/inngest/events";
 
 export type AuthDatabase = typeof db;
 
@@ -24,6 +27,25 @@ function buildSocialProviders() {
       clientSecret,
     },
   };
+}
+
+async function enqueueWelcomeEmailBestEffort(
+  targetUser: { id: string; email: string; name: string },
+  request?: Request,
+): Promise<void> {
+  try {
+    await inngest.send({
+      name: USER_WELCOME_EVENT,
+      data: {
+        userId: targetUser.id,
+        email: targetUser.email,
+        name: targetUser.name,
+        locale: resolveLocaleFromRequest(request),
+      },
+    });
+  } catch (error) {
+    console.warn("[auth] Failed to enqueue welcome email job", error);
+  }
 }
 
 /**
@@ -59,6 +81,23 @@ export function createAuth(database: AuthDatabase = db) {
       expiresIn: 3600,
       sendVerificationEmail: async ({ user, url }, request) => {
         await sendVerificationEmailMessage({ user, url, request });
+      },
+      afterEmailVerification: async (user, request) => {
+        await enqueueWelcomeEmailBestEffort(user, request);
+      },
+    },
+    databaseHooks: {
+      user: {
+        create: {
+          after: async (user, context) => {
+            if (user.emailVerified) {
+              await enqueueWelcomeEmailBestEffort(
+                user,
+                context?.request ?? undefined,
+              );
+            }
+          },
+        },
       },
     },
     socialProviders: buildSocialProviders(),
