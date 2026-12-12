@@ -7,6 +7,7 @@ import {
   sendPasswordResetEmailMessage,
   sendVerificationEmailMessage,
 } from "@/features/auth/server/auth-emails.server";
+import { runBeforeUserDeleteCleanup } from "@/features/auth/server/user-delete-cleanup.server";
 
 export type AuthDatabase = typeof db;
 
@@ -65,6 +66,21 @@ export function createAuth(database: AuthDatabase = db) {
       accountLinking: {
         enabled: true,
         trustedProviders: ["google"],
+      },
+    },
+    user: {
+      deleteUser: {
+        enabled: true,
+        beforeDelete: async (user, request) => {
+          await runBeforeUserDeleteCleanup(
+            {
+              id: user.id,
+              email: user.email,
+              name: user.name,
+            },
+            request,
+          );
+        },
       },
     },
     plugins: [nextCookies()],

@@ -4,10 +4,10 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Authenticated `User`s see a localized list of active `Session`s with device/IP metadata and can revoke a single other session or all other sessions
-- [ ] Revoking another session invalidates that `Session` in PostgreSQL immediately without logging out the current session
-- [ ] Authenticated `User`s see connected authentication `Account`s (credential and Google OAuth) and can link Google or unlink an OAuth provider safely
-- [ ] Unlinking the sole sign-in method is blocked with a clear localized warning so a `User` cannot lock themselves out
-- [ ] All UI copy is localized in `en` and `pt-BR` with zero horizontal overflow, and component + integration tests pass
+- [x] Authenticated `User`s see a localized list of active `Session`s with device/IP metadata and can revoke a single other session or all other sessions
+- [x] Revoking another session invalidates that `Session` in PostgreSQL immediately without logging out the current session
+- [x] Authenticated `User`s see connected authentication `Account`s (credential and Google OAuth) and can link Google or unlink an OAuth provider safely
+- [x] Unlinking the sole sign-in method is blocked with a clear localized warning so a `User` cannot lock themselves out
+- [x] All UI copy is localized in `en` and `pt-BR` with zero horizontal overflow, and component + integration tests pass

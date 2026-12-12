@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   createChangePasswordSchema,
   createProfileDetailsSchema,
+  formatUserAgent,
   mapProfileErrorCode,
 } from "@/features/profile/profile.schemas";
 
@@ -64,7 +65,26 @@ describe("profile schemas", () => {
     expect(mapProfileErrorCode("CREDENTIAL_ACCOUNT_NOT_FOUND")).toBe(
       "CREDENTIAL_ACCOUNT_NOT_FOUND",
     );
+    expect(mapProfileErrorCode("FAILED_TO_UNLINK_LAST_ACCOUNT")).toBe(
+      "FAILED_TO_UNLINK_LAST_ACCOUNT",
+    );
+    expect(mapProfileErrorCode("SESSION_EXPIRED")).toBe("SESSION_EXPIRED");
     expect(mapProfileErrorCode("UNKNOWN")).toBe("GENERIC");
     expect(mapProfileErrorCode(undefined)).toBe("GENERIC");
+  });
+
+  it("formats user-agent strings into concise browser and OS labels", () => {
+    expect(formatUserAgent(null)).toBeNull();
+    expect(formatUserAgent("   ")).toBeNull();
+    expect(
+      formatUserAgent(
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36",
+      ),
+    ).toBe("Chrome · macOS");
+    expect(
+      formatUserAgent(
+        "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0",
+      ),
+    ).toBe("Firefox · Linux");
   });
 });

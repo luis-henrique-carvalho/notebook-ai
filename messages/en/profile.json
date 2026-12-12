@@ -46,6 +46,59 @@
     "savingButton": "Updating...",
     "successToast": "Password updated successfully."
   },
+  "sessions": {
+    "title": "Active sessions",
+    "description": "Review devices currently signed in to your account and revoke any unfamiliar sessions.",
+    "currentBadge": "Current session",
+    "otherBadge": "Other device",
+    "unknownDevice": "Unknown device",
+    "unknownIp": "Unknown IP",
+    "ipLabel": "IP: {ip}",
+    "expiresLabel": "Expires {date}",
+    "revokeButton": "Revoke",
+    "revokingButton": "Revoking...",
+    "revokeAllButton": "Revoke all other sessions",
+    "revokingAllButton": "Revoking...",
+    "emptyTitle": "No active sessions",
+    "emptyDescription": "There are no active sessions associated with your account.",
+    "revokeSuccessToast": "Session revoked.",
+    "revokeAllSuccessToast": "All other sessions have been revoked."
+  },
+  "accounts": {
+    "title": "Connected accounts",
+    "description": "Manage the sign-in methods linked to your account.",
+    "connectedBadge": "Connected",
+    "notConnectedBadge": "Not connected",
+    "credentialLabel": "Email & password",
+    "googleLabel": "Google",
+    "unknownProvider": "Provider: {provider}",
+    "linkGoogleButton": "Link Google",
+    "linkingGoogleButton": "Connecting...",
+    "googleUnavailableHint": "Google OAuth is not configured in this environment.",
+    "unlinkButton": "Unlink",
+    "unlinkingButton": "Unlinking...",
+    "soleMethodWarningTitle": "Single sign-in method",
+    "soleMethodWarning": "You cannot unlink your only sign-in method. Set a password or link another provider first.",
+    "unlinkSuccessToast": "Account unlinked successfully."
+  },
+  "deleteAccount": {
+    "title": "Danger zone",
+    "description": "Permanently delete your account, active sessions, and linked sign-in providers. This action cannot be undone.",
+    "triggerButton": "Delete account",
+    "dialogTitle": "Delete your account permanently?",
+    "dialogDescription": "This will immediately cancel any active subscriptions, revoke all sessions, and permanently erase your account.",
+    "passwordLabel": "Confirm with your password",
+    "passwordPlaceholder": "Enter your current password",
+    "confirmKeyword": "DELETE",
+    "confirmTextLabel": "Type DELETE to confirm",
+    "confirmTextPlaceholder": "DELETE",
+    "cancelButton": "Cancel",
+    "confirmButton": "Delete my account",
+    "deletingButton": "Deleting...",
+    "passwordRequiredError": "Enter your password to confirm account deletion.",
+    "confirmTextMismatchError": "Type DELETE to confirm account deletion.",
+    "successToast": "Your account has been permanently deleted."
+  },
   "errors": {
     "nameRequired": "Name must be at least 2 characters.",
     "invalidImageUrl": "Enter a valid http or https URL.",
@@ -61,6 +114,8 @@
     "FILE_TOO_LARGE": "Image exceeds the maximum allowed size of 2 MB.",
     "INVALID_SIGNATURE": "File contents do not match the declared image format.",
     "STORAGE_UNAVAILABLE": "Object storage is currently unavailable. Please try again later.",
+    "FAILED_TO_UNLINK_LAST_ACCOUNT": "You cannot unlink your only sign-in method.",
+    "SESSION_EXPIRED": "Your session is no longer fresh. Please sign in again before deleting your account.",
     "GENERIC": "Unable to complete your request. Please try again."
   }
 }
