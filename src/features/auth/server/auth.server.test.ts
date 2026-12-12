@@ -22,6 +22,10 @@ import {
   sendPasswordResetEmailMessage,
   sendVerificationEmailMessage,
 } from "./auth-emails.server";
+import {
+  clearBeforeUserDeleteHooks,
+  registerBeforeUserDeleteHook,
+} from "./user-delete-cleanup.server";
 
 function extractQueryParam(urlString: string, key: string): string {
   const url = new URL(urlString);
@@ -485,5 +489,115 @@ describe("Better Auth PostgreSQL integration", () => {
       clientId: "google-client-id",
       clientSecret: "google-client-secret",
     });
+  });
+
+  it("aborts user deletion when a registered beforeDelete hook rejects and cascades removal when hooks succeed", async () => {
+    if (!ctx) throw new Error("Test DB not initialized");
+
+    clearBeforeUserDeleteHooks();
+
+    vi.stubEnv("RESEND_API_KEY", "re_your_api_key_here");
+    vi.stubEnv("BETTER_AUTH_SECRET", "test-secret-for-delete-user-0123456789");
+    vi.stubEnv("BETTER_AUTH_URL", "http://localhost:3000");
+
+    let verificationUrl = "";
+    vi.spyOn(console, "info").mockImplementation((_tag, payload) => {
+      if (
+        typeof payload === "object" &&
+        payload !== null &&
+        "url" in payload &&
+        typeof payload.url === "string"
+      ) {
+        verificationUrl = payload.url;
+      }
+    });
+
+    const auth = createAuth(ctx.db);
+    const email = `delete-${randomUUID()}@example.com`;
+    const password = "DeleteMePassword123!";
+
+    const signUpResult = await auth.api.signUpEmail({
+      body: {
+        name: "Grace Hopper",
+        email,
+        password,
+      },
+    });
+    const userId = signUpResult.user.id;
+
+    const token = extractQueryParam(verificationUrl, "token");
+    await auth.api.verifyEmail({ query: { token } });
+
+    const signInResponse = await auth.handler(
+      new Request("http://localhost:3000/api/auth/sign-in/email", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      }),
+    );
+    expect(signInResponse.ok).toBe(true);
+    const setCookie = signInResponse.headers.get("set-cookie");
+    expect(setCookie).toBeTruthy();
+
+    const unregisterFailing = registerBeforeUserDeleteHook(
+      "stripe-billing",
+      async () => {
+        throw new Error("Stripe API unavailable");
+      },
+    );
+
+    const failedDeleteResponse = await auth.handler(
+      new Request("http://localhost:3000/api/auth/delete-user", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          cookie: setCookie!,
+        },
+        body: JSON.stringify({ password }),
+      }),
+    );
+    expect(failedDeleteResponse.ok).toBe(false);
+
+    const survivingUsers = await ctx.db
+      .select()
+      .from(user)
+      .where(eq(user.id, userId));
+    expect(survivingUsers).toHaveLength(1);
+
+    unregisterFailing();
+
+    const cleanedUserIds: string[] = [];
+    const unregisterSuccess = registerBeforeUserDeleteHook(
+      "stripe-billing",
+      async (targetUser) => {
+        cleanedUserIds.push(targetUser.id);
+      },
+    );
+
+    const successDeleteResponse = await auth.handler(
+      new Request("http://localhost:3000/api/auth/delete-user", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          cookie: setCookie!,
+        },
+        body: JSON.stringify({ password }),
+      }),
+    );
+    expect(successDeleteResponse.ok).toBe(true);
+    expect(cleanedUserIds).toEqual([userId]);
+
+    const [deletedUsers, deletedSessions, deletedAccounts] = await Promise.all([
+      ctx.db.select().from(user).where(eq(user.id, userId)),
+      ctx.db.select().from(session).where(eq(session.userId, userId)),
+      ctx.db.select().from(account).where(eq(account.userId, userId)),
+    ]);
+
+    expect(deletedUsers).toHaveLength(0);
+    expect(deletedSessions).toHaveLength(0);
+    expect(deletedAccounts).toHaveLength(0);
+
+    unregisterSuccess();
+    clearBeforeUserDeleteHooks();
   });
 });
