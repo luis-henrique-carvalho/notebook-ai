@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createTestDb } from "@/test-utils/postgres-db";
 
 const mockExecute = vi.fn();
+const mockCheckStorageHealth = vi.fn();
 
 vi.mock("@/db", () => ({
   db: {
@@ -9,11 +10,16 @@ vi.mock("@/db", () => ({
   },
 }));
 
+vi.mock("@/lib/storage/s3-storage.server", () => ({
+  checkStorageHealth: (...args: unknown[]) => mockCheckStorageHealth(...args),
+}));
+
 import { GET } from "./route";
 
 describe("GET /api/health", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockCheckStorageHealth.mockResolvedValue({ configured: false, ok: false });
   });
 
   it("returns 200 when PostgreSQL is reachable", async () => {
@@ -42,6 +48,18 @@ describe("GET /api/health", () => {
     expect(await response.json()).toEqual({
       status: "error",
       checks: { database: "error" },
+    });
+  });
+
+  it("includes storage status when S3 is configured and returns 503 if storage is down", async () => {
+    mockExecute.mockResolvedValue([]);
+    mockCheckStorageHealth.mockResolvedValue({ configured: true, ok: false });
+
+    const response = await GET();
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({
+      status: "error",
+      checks: { database: "ok", storage: "error" },
     });
   });
 });

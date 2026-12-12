@@ -54,6 +54,22 @@ services:
       timeout: 5s
       retries: 5
 
+  inngest:
+    image: inngest/inngest:latest
+    container_name: notebookai-inngest
+    restart: unless-stopped
+    command: "inngest dev -u http://host.docker.internal:${APP_PORT:-3000}/api/inngest --host 0.0.0.0"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${INNGEST_PORT:-8288}:8288"
+      - "${INNGEST_CONNECT_PORT:-8289}:8289"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8288/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
 volumes:
   notebookai_pgdata:
     name: notebookai_pgdata
