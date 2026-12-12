@@ -48,20 +48,17 @@ Matt Pocock skills originate from Claude Code conventions. In Antigravity, apply
    - **Frontend/UI changes**: audit modified UI files with `.agents/skills/web-design-guidelines/SKILL.md` (and `~/.gemini/config/skills/impeccable/SKILL.md`, `~/.gemini/config/skills/ux-heuristics/SKILL.md`, or Chrome DevTools `a11y-debugging` when building or polishing new screens).
    - **Large logic / architecture changes**: run `~/.gemini/config/plugins/ponytail/skills/ponytail-review/SKILL.md` to strip speculative abstractions or over-engineering before code review.
    - **Guardrails (`.agents/hooks.json`)**: `pre-commit.sh` blocks committing/staging `.env`/keys/secrets, and `guard_protected_files.py` gates edits to config/scripts or destructive git commands.
-5. **Commit & Code Review — Alibaba Open Code Review (Delegation Mode)**
-   - **Commit first on `feat/<feature-slug>`** inside `.worktrees/<feature-slug>` (never on `master`) so `ocr delegate preview --from master` inspects the branch diff cleanly.
+5. **Commit, Push & Open PR (`/pr` + `gh`)**
+   - **Commit first on `feat/<feature-slug>`** inside `.worktrees/<feature-slug>` (never on `master`), push (`git push -u origin feat/<feature-slug>`), and open the PR with `gh pr create` structured via `.agents/skills/pr/SKILL.md` (linking `.scratch/<feature-slug>/spec.md`) so CI runs and the diff is frozen for review.
+6. **Unbiased 100%-Coverage Code Review & Fix Loop (OCR Delegation)**
+   - Dispatch a **fresh, independent review subagent** (never the implementer subagent, and never the main coordinator skimming a subset of files) with a clean context window and **zero implementation bias** — pass only the repo/branch pointers, `.scratch/<feature-slug>/spec.md`, `docs/agents/architecture.md`, and `GLOSSARY.md`, without implementer rationalizations or leading prompts.
    - Follow `.agents/skills/open-code-review-delegate/SKILL.md` using the Antigravity model subscription (no OCR API key required):
-     - Branch vs `master`: `ocr delegate preview --from master --repo .worktrees/<feature-slug> --format json` (or from inside the worktree)
-     - Uncommitted hotfix check: `ocr delegate preview --format json`
-     - Pass requirement context with `-B .scratch/<feature-slug>/spec.md` (when under 8000 chars; otherwise pass a concise `-b "..."` summary).
-     - Fetch rules: `ocr delegate rule --from master --format json <paths...>`
-   - Inspect diffs with `git --no-pager`, verify every previewed file is `reviewed` or `skipped` with a reason, fix all `Critical` and `High` findings, re-run `./.agents/scripts/verify.sh` (`--e2e` if applicable), and commit the fixes.
-   - *(Optional secondary check)* Run `.agents/skills/code-review/SKILL.md` when you want a parallel Spec-vs-Standards audit alongside OCR.
-6. **Pull Request (`/pr` + `gh`) & Worktree Cleanup**
-   - Read `.agents/skills/pr/SKILL.md` to structure the PR body (concise summary, before/after check evidence, one-way/two-way door assessment, and blast radius).
-   - Push the feature branch (`git push -u origin feat/<feature-slug>`) and open/update the PR with `gh pr create` (or `gh pr edit` / `gh pr ready`), linking `.scratch/<feature-slug>/spec.md` if present.
-   - After the PR is merged (or when finished with the worktree), remove it cleanly from the repo root: `git worktree remove .worktrees/<feature-slug>`.
-7. **Closeout (`/retro`)**
+     - Preview: `ocr delegate preview --from master --repo .worktrees/<feature-slug> --format json`
+     - Rules: `ocr delegate rule --from master --format json <all reviewable paths...>`
+     - Inspect **100% of `reviewable_files` diffs** with `git --no-pager` (every previewed file ends as `reviewed`, or `skipped` with a concrete reason), optionally paired with `.agents/skills/code-review/SKILL.md` (Spec vs Standards).
+   - Fix all `Critical` and `High` findings (and worthwhile `Medium` issues) in a fresh implementer subagent, re-run `./.agents/scripts/verify.sh` (`--e2e` if applicable), commit, and `git push` the fixes to the open PR.
+7. **Merge, Worktree Cleanup & Closeout (`/retro`)**
+   - After the PR is merged (or ready), remove the worktree cleanly from the repo root: `git worktree remove .worktrees/<feature-slug>`.
    - Run `/retro` before clearing context to turn recurring friction into deterministic checks or `AGENTS.md` / `docs/agents/` updates.
 
 ## 4. Standalone Upkeep & Debugging

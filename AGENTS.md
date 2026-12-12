@@ -39,4 +39,4 @@ Follow `docs/agents/workflow.md` on **every** multi-file feature — both via `/
 
 ### Verification & code review
 
-Run `./.agents/scripts/verify.sh` (`--quick` during TDD; `--e2e` for UI/auth/route changes). Protected config/scripts and sensitive commits are guarded via `.agents/hooks.json`. Work in `.worktrees/<slug>` on `feat/<slug>`, commit before running Alibaba OCR delegation (`open-code-review-delegate`, `ocr delegate preview --from master --format json`, no API key needed), fix `Critical`/`High` findings, then proceed to `/pr` (`gh pr create`) + `/retro`.
+Run `./.agents/scripts/verify.sh` (`--quick` during TDD; `--e2e` for UI/auth/route changes). Protected config/scripts and sensitive commits are guarded via `.agents/hooks.json`. Work in `.worktrees/<slug>` on `feat/<slug>`, commit, push, and open `/pr` (`gh pr create`) first; then dispatch an **independent, unbiased review subagent** (fresh context, 100% `reviewable_files` coverage via `ocr delegate preview` / `rule`), fix `Critical`/`High` findings, re-verify, and push updates to the PR before merge + `/retro`.
