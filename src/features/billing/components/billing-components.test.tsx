@@ -176,5 +176,32 @@ describe("BillingPlanCards", () => {
     expect(assignSpy).toHaveBeenCalledWith(
       "https://billing.stripe.com/p/session/test",
     );
+    expect((portalButton as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("hides Manage subscription button when hasStripeCustomer is false and handles unexpected rejections", async () => {
+    mockCreateCheckoutAction.mockRejectedValueOnce(new Error("Network error"));
+
+    renderWithIntl(
+      <BillingPlanCards
+        entitlement={freeEntitlement}
+        locale="en"
+        checkoutStatus={null}
+      />,
+    );
+
+    expect(
+      screen.queryByRole("button", { name: /Manage subscription/i }),
+    ).toBeNull();
+
+    const upgradeButton = screen.getByRole("button", {
+      name: /Start 14-day free trial/i,
+    });
+    fireEvent.click(upgradeButton);
+
+    await waitFor(() => {
+      expect(mockCreateCheckoutAction).toHaveBeenCalledTimes(1);
+    });
+    expect((upgradeButton as HTMLButtonElement).disabled).toBe(false);
   });
 });

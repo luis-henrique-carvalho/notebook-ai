@@ -1,24 +1,5 @@
 import type { BillingInterval, PlanKey } from "./billing.schemas";
 
-export interface PlanDisplayDefinition {
-  key: PlanKey;
-  monthlyPriceUsd: number;
-  annualPriceUsd: number;
-}
-
-export const PLAN_CATALOG: Record<PlanKey, PlanDisplayDefinition> = {
-  free: {
-    key: "free",
-    monthlyPriceUsd: 0,
-    annualPriceUsd: 0,
-  },
-  pro: {
-    key: "pro",
-    monthlyPriceUsd: 19,
-    annualPriceUsd: 190,
-  },
-};
-
 /**
  * Parses `STRIPE_TRIAL_DAYS` from the server environment.
  * Returns `0` when unset, invalid, or non-positive (trial disabled).
@@ -71,5 +52,5 @@ export function resolvePlanFromPriceId(priceId: string | null | undefined): {
     return { planKey: "pro", billingInterval: "year" };
   }
 
-  return { planKey: "pro", billingInterval: null };
+  return { planKey: "free", billingInterval: null };
 }

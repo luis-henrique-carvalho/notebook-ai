@@ -103,7 +103,7 @@ describe("billing.plans", () => {
       billingInterval: "year",
     });
     expect(resolvePlanFromPriceId("price_unknown")).toEqual({
-      planKey: "pro",
+      planKey: "free",
       billingInterval: null,
     });
     expect(resolvePlanFromPriceId(null)).toEqual({

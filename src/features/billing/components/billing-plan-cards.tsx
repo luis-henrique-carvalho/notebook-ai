@@ -41,6 +41,7 @@ function formatIsoDate(iso: string | null, locale: string): string | null {
   }
   return new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
+    timeZone: "UTC",
   }).format(new Date(iso));
 }
 
@@ -54,7 +55,9 @@ export function BillingPlanCards({
 }: BillingPlanCardsProps) {
   const t = useTranslations("Billing");
   const [interval, setInterval] = useState<BillingInterval>("month");
+  const [isRedirecting, setIsRedirecting] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const isBusy = isPending || isRedirecting;
 
   const formattedPeriodEnd = formatIsoDate(
     entitlement.currentPeriodEnd,
@@ -64,29 +67,45 @@ export function BillingPlanCards({
 
   function handleUpgrade() {
     startTransition(async () => {
-      const result = await createCheckoutAction({ interval });
-      if (!result.ok) {
+      try {
+        const result = await createCheckoutAction({ interval });
+        if (!result.ok) {
+          toast.add({
+            type: "error",
+            title: t(`errors.${result.errorCode}`),
+          });
+          return;
+        }
+        setIsRedirecting(true);
+        window.location.assign(result.url);
+      } catch {
         toast.add({
           type: "error",
-          title: t(`errors.${result.errorCode}`),
+          title: t("errors.GENERIC"),
         });
-        return;
       }
-      window.location.assign(result.url);
     });
   }
 
   function handleOpenPortal() {
     startTransition(async () => {
-      const result = await openBillingPortalAction();
-      if (!result.ok) {
+      try {
+        const result = await openBillingPortalAction();
+        if (!result.ok) {
+          toast.add({
+            type: "error",
+            title: t(`errors.${result.errorCode}`),
+          });
+          return;
+        }
+        setIsRedirecting(true);
+        window.location.assign(result.url);
+      } catch {
         toast.add({
           type: "error",
-          title: t(`errors.${result.errorCode}`),
+          title: t("errors.GENERIC"),
         });
-        return;
       }
-      window.location.assign(result.url);
     });
   }
 
@@ -181,10 +200,10 @@ export function BillingPlanCards({
             <CardFooter className="mt-auto">
               <Button
                 variant="outline"
-                disabled={isPending}
+                disabled={isBusy}
                 onClick={handleOpenPortal}
               >
-                {isPending ? (
+                {isBusy ? (
                   <Spinner aria-hidden="true" />
                 ) : (
                   <ExternalLinkIcon
@@ -192,7 +211,7 @@ export function BillingPlanCards({
                     aria-hidden="true"
                   />
                 )}
-                {isPending
+                {isBusy
                   ? t("currentPlan.openingPortal")
                   : t("currentPlan.manageButton")}
               </Button>
@@ -204,7 +223,7 @@ export function BillingPlanCards({
           <ProUpgradeCard
             entitlement={entitlement}
             interval={interval}
-            isPending={isPending}
+            isPending={isBusy}
             onIntervalChange={setInterval}
             onUpgrade={handleUpgrade}
           />

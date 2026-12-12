@@ -382,5 +382,176 @@ describe("billing.server (postgres-test)", () => {
         stripe: mockStripe,
       }),
     ).rejects.toThrow("Stripe API unavailable");
+
+    // resource_missing is ignored cleanly
+    vi.mocked(mockStripe.subscriptions.cancel).mockRejectedValueOnce(
+      Object.assign(new Error("No such subscription"), {
+        code: "resource_missing",
+      }),
+    );
+    await expect(
+      cancelUserSubscriptionOnAccountDelete(seeded.id, {
+        db: ctx.db,
+        stripe: mockStripe,
+      }),
+    ).resolves.toBeUndefined();
+  });
+
+  it("normalizes abandoned incomplete checkout without subscriptionId to free and hides portal eligibility", async () => {
+    const seeded = await seedUser();
+    await ctx.db.insert(subscription).values({
+      id: randomUUID(),
+      userId: seeded.id,
+      stripeCustomerId: `cus_${randomUUID()}`,
+      stripeSubscriptionId: null,
+      planKey: "free",
+      status: "incomplete",
+      trialUsed: false,
+      cancelAtPeriodEnd: false,
+    });
+
+    const entitlement = await getEntitlementForUser(seeded.id, { db: ctx.db });
+    expect(entitlement.status).toBe("free");
+    expect(entitlement.planKey).toBe("free");
+    expect(entitlement.isPro).toBe(false);
+    expect(entitlement.hasStripeCustomer).toBe(false);
+  });
+
+  it("throws ALREADY_SUBSCRIBED when user already has an active or trialing Pro subscription", async () => {
+    const seeded = await seedUser();
+    const mockStripe = createMockStripe();
+
+    await ctx.db.insert(subscription).values({
+      id: randomUUID(),
+      userId: seeded.id,
+      stripeCustomerId: `cus_${randomUUID()}`,
+      stripeSubscriptionId: `sub_${randomUUID()}`,
+      planKey: "pro",
+      billingInterval: "month",
+      status: "active",
+      trialUsed: true,
+      cancelAtPeriodEnd: false,
+    });
+
+    await expect(
+      createCheckoutSessionForUser(
+        {
+          userId: seeded.id,
+          email: seeded.email,
+          name: seeded.name,
+          locale: "en",
+          interval: "year",
+        },
+        { db: ctx.db, stripe: mockStripe },
+      ),
+    ).rejects.toMatchObject({
+      code: "ALREADY_SUBSCRIBED",
+    });
+    expect(mockStripe.checkout.sessions.create).not.toHaveBeenCalled();
+  });
+
+  it("wraps Stripe SDK errors in BillingError for checkout and portal creation", async () => {
+    const seeded = await seedUser();
+    const mockStripe = createMockStripe();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    vi.mocked(mockStripe.checkout.sessions.create).mockRejectedValueOnce(
+      new Error("Stripe network timeout"),
+    );
+
+    await expect(
+      createCheckoutSessionForUser(
+        {
+          userId: seeded.id,
+          email: seeded.email,
+          name: seeded.name,
+          locale: "en",
+          interval: "month",
+        },
+        { db: ctx.db, stripe: mockStripe },
+      ),
+    ).rejects.toMatchObject({
+      code: "STRIPE_CHECKOUT_FAILED",
+    });
+
+    vi.mocked(mockStripe.billingPortal.sessions.create).mockRejectedValueOnce(
+      new Error("Stripe portal error"),
+    );
+
+    await expect(
+      createPortalSessionForUser(
+        { userId: seeded.id, locale: "en" },
+        { db: ctx.db, stripe: mockStripe },
+      ),
+    ).rejects.toMatchObject({
+      code: "STRIPE_PORTAL_FAILED",
+    });
+  });
+
+  it("keeps trialing status on $0 invoice.paid and transitions to active on amount_paid > 0", async () => {
+    const seeded = await seedUser();
+    const mockStripe = createMockStripe();
+    const subId = `sub_${randomUUID()}`;
+
+    await ctx.db.insert(subscription).values({
+      id: randomUUID(),
+      userId: seeded.id,
+      stripeCustomerId: `cus_${randomUUID()}`,
+      stripeSubscriptionId: subId,
+      planKey: "pro",
+      billingInterval: "month",
+      status: "trialing",
+      trialUsed: true,
+      cancelAtPeriodEnd: false,
+    });
+
+    const evtZero = `evt_${randomUUID()}`;
+    createdEventIds.push(evtZero);
+    await syncStripeWebhookEvent(
+      {
+        id: evtZero,
+        type: "invoice.paid",
+        data: {
+          object: {
+            id: "in_trial_zero",
+            amount_paid: 0,
+            parent: {
+              subscription_details: {
+                subscription: subId,
+              },
+            },
+          },
+        },
+      } as unknown as Stripe.Event,
+      { db: ctx.db, stripe: mockStripe },
+    );
+
+    let entitlement = await getEntitlementForUser(seeded.id, { db: ctx.db });
+    expect(entitlement.status).toBe("trialing");
+
+    const evtPaid = `evt_${randomUUID()}`;
+    createdEventIds.push(evtPaid);
+    await syncStripeWebhookEvent(
+      {
+        id: evtPaid,
+        type: "invoice.paid",
+        data: {
+          object: {
+            id: "in_paid_1900",
+            amount_paid: 1900,
+            parent: {
+              subscription_details: {
+                subscription: subId,
+              },
+            },
+          },
+        },
+      } as unknown as Stripe.Event,
+      { db: ctx.db, stripe: mockStripe },
+    );
+
+    entitlement = await getEntitlementForUser(seeded.id, { db: ctx.db });
+    expect(entitlement.status).toBe("active");
+    expect(entitlement.isPro).toBe(true);
   });
 });

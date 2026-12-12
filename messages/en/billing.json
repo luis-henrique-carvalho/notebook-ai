@@ -86,6 +86,7 @@
     "INVALID_INPUT": "Invalid billing interval selected.",
     "PRICE_NOT_CONFIGURED": "Stripe pricing is not configured on the server yet.",
     "NO_STRIPE_CUSTOMER": "No Stripe customer record exists for this account yet.",
+    "ALREADY_SUBSCRIBED": "You already have an active Pro subscription. Use Manage subscription to make changes.",
     "STRIPE_CHECKOUT_FAILED": "Could not start Stripe Checkout. Please try again.",
     "STRIPE_PORTAL_FAILED": "Could not open the Stripe Customer Portal.",
     "GENERIC": "Something went wrong with billing. Please try again."

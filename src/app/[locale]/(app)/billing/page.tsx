@@ -29,6 +29,18 @@ export async function generateMetadata({
   };
 }
 
+function resolveCheckoutStatus(
+  checkout: string | undefined,
+): "success" | "canceled" | null {
+  if (checkout === "success") {
+    return "success";
+  }
+  if (checkout === "canceled") {
+    return "canceled";
+  }
+  return null;
+}
+
 /**
  * Localized protected billing & subscription management page.
  */
@@ -54,12 +66,7 @@ export default async function BillingPage({
     searchParams,
   ]);
 
-  const checkoutStatus =
-    resolvedSearchParams.checkout === "success"
-      ? "success"
-      : resolvedSearchParams.checkout === "canceled"
-        ? "canceled"
-        : null;
+  const checkoutStatus = resolveCheckoutStatus(resolvedSearchParams.checkout);
 
   return (
     <main className="flex flex-1 flex-col gap-6 px-4 py-4 md:py-6 lg:px-6">

@@ -46,6 +46,21 @@ export function PricingSection({
       ? t("plans.pro.periodMonth")
       : t("plans.pro.periodYear");
 
+  function renderProBadge() {
+    if (trialDays > 0) {
+      return (
+        <Badge variant="default">
+          <SparklesIcon data-icon="inline-start" aria-hidden="true" />
+          {t("plans.pro.trialBadge", { days: trialDays })}
+        </Badge>
+      );
+    }
+    if (interval === "year") {
+      return <Badge variant="secondary">{t("plans.pro.annualSavings")}</Badge>;
+    }
+    return null;
+  }
+
   return (
     <section id="pricing" className="border-t bg-muted/20 py-16 md:py-20">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 sm:px-6">
@@ -128,18 +143,7 @@ export function PricingSection({
           <Card className="flex flex-col border-primary/40 shadow-sm">
             <CardHeader>
               <CardTitle>{t("plans.pro.name")}</CardTitle>
-              <CardAction>
-                {trialDays > 0 ? (
-                  <Badge variant="default">
-                    <SparklesIcon data-icon="inline-start" aria-hidden="true" />
-                    {t("plans.pro.trialBadge", { days: trialDays })}
-                  </Badge>
-                ) : interval === "year" ? (
-                  <Badge variant="secondary">
-                    {t("plans.pro.annualSavings")}
-                  </Badge>
-                ) : null}
-              </CardAction>
+              <CardAction>{renderProBadge()}</CardAction>
               <CardDescription>{t("plans.pro.description")}</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-1 flex-col gap-6">

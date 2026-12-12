@@ -101,6 +101,20 @@ describe("billing.actions", () => {
     });
   });
 
+  it("maps ALREADY_SUBSCRIBED error code in createCheckoutAction", async () => {
+    mockGetCurrentSession.mockResolvedValueOnce({
+      user: { id: "usr_1", email: "ada@example.com", name: "Ada" },
+    });
+    mockCreateCheckoutSessionForUser.mockRejectedValueOnce(
+      new BillingError("ALREADY_SUBSCRIBED", "Already subscribed"),
+    );
+
+    await expect(createCheckoutAction({ interval: "month" })).resolves.toEqual({
+      ok: false,
+      errorCode: "ALREADY_SUBSCRIBED",
+    });
+  });
+
   it("rejects unauthenticated openBillingPortalAction calls", async () => {
     mockGetCurrentSession.mockResolvedValueOnce(null);
 

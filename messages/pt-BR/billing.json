@@ -47,7 +47,7 @@
       "ctaUpgrade": "Fazer upgrade para Pro",
       "ctaStartTrial": "Iniciar teste de {days} dias",
       "ctaGuest": "Começar com Pro",
-      "ctaAuth": "Gerenciar em Cobrança",
+      "ctaAuth": "Gerenciar em Assinatura",
       "redirecting": "Redirecionando para o Stripe..."
     }
   },
@@ -86,6 +86,7 @@
     "INVALID_INPUT": "Ciclo de cobrança inválido.",
     "PRICE_NOT_CONFIGURED": "Os preços do Stripe ainda não estão configurados no servidor.",
     "NO_STRIPE_CUSTOMER": "Nenhum cliente Stripe está vinculado a esta conta ainda.",
+    "ALREADY_SUBSCRIBED": "Você já possui uma assinatura Pro ativa. Use Gerenciar assinatura para fazer alterações.",
     "STRIPE_CHECKOUT_FAILED": "Não foi possível iniciar o Checkout do Stripe. Tente novamente.",
     "STRIPE_PORTAL_FAILED": "Não foi possível abrir o Portal do Cliente Stripe.",
     "GENERIC": "Ocorreu um erro na cobrança. Tente novamente."

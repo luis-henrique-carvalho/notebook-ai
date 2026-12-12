@@ -26,6 +26,7 @@ import { stripe } from "@/lib/stripe";
 export type BillingErrorCode =
   | "PRICE_NOT_CONFIGURED"
   | "NO_STRIPE_CUSTOMER"
+  | "ALREADY_SUBSCRIBED"
   | "STRIPE_CHECKOUT_FAILED"
   | "STRIPE_PORTAL_FAILED";
 
@@ -119,6 +120,8 @@ export async function getEntitlementForUser(
   }
 
   const proActive = isProActive(row);
+  const isAbandonedCheckout =
+    !row.stripeSubscriptionId && row.status === "incomplete";
   const billingInterval =
     row.billingInterval === "month" || row.billingInterval === "year"
       ? row.billingInterval
@@ -126,7 +129,7 @@ export async function getEntitlementForUser(
 
   return {
     planKey: proActive ? "pro" : "free",
-    status: normalizeStatus(row.status),
+    status: isAbandonedCheckout ? "free" : normalizeStatus(row.status),
     billingInterval,
     isPro: proActive,
     isTrialing: row.status === "trialing" && row.planKey === "pro",
@@ -137,7 +140,9 @@ export async function getEntitlementForUser(
       ? row.currentPeriodEnd.toISOString()
       : null,
     cancelAtPeriodEnd: row.cancelAtPeriodEnd,
-    hasStripeCustomer: Boolean(row.stripeCustomerId),
+    hasStripeCustomer: isAbandonedCheckout
+      ? false
+      : Boolean(row.stripeCustomerId),
   };
 }
 
@@ -159,11 +164,20 @@ async function ensureStripeCustomerForUser(
     };
   }
 
-  const customer = await stripeClient.customers.create({
-    email: input.email,
-    name: input.name,
-    metadata: { userId: input.userId },
-  });
+  let customer: Stripe.Customer;
+  try {
+    customer = await stripeClient.customers.create({
+      email: input.email,
+      name: input.name,
+      metadata: { userId: input.userId },
+    });
+  } catch (error) {
+    console.error("Failed to create Stripe customer", error);
+    throw new BillingError(
+      "STRIPE_CHECKOUT_FAILED",
+      "Failed to create Stripe customer for checkout.",
+    );
+  }
 
   await database
     .insert(subscription)
@@ -214,6 +228,19 @@ export async function createCheckoutSessionForUser(
     );
   }
 
+  const [existing] = await database
+    .select()
+    .from(subscription)
+    .where(eq(subscription.userId, input.userId))
+    .limit(1);
+
+  if (existing && isProActive(existing)) {
+    throw new BillingError(
+      "ALREADY_SUBSCRIBED",
+      "User already has an active or trialing Pro subscription.",
+    );
+  }
+
   const { stripeCustomerId, trialUsed } = await ensureStripeCustomerForUser(
     input,
     database,
@@ -224,19 +251,28 @@ export async function createCheckoutSessionForUser(
   const grantTrial = isTrialEligible({ trialUsed }, trialDays);
   const appUrl = getAppUrl();
 
-  const checkoutSession = await stripeClient.checkout.sessions.create({
-    customer: stripeCustomerId,
-    mode: "subscription",
-    line_items: [{ price: priceId, quantity: 1 }],
-    client_reference_id: input.userId,
-    metadata: { userId: input.userId },
-    subscription_data: {
+  let checkoutSession: Stripe.Checkout.Session;
+  try {
+    checkoutSession = await stripeClient.checkout.sessions.create({
+      customer: stripeCustomerId,
+      mode: "subscription",
+      line_items: [{ price: priceId, quantity: 1 }],
+      client_reference_id: input.userId,
       metadata: { userId: input.userId },
-      ...(grantTrial ? { trial_period_days: trialDays } : {}),
-    },
-    success_url: `${appUrl}/${input.locale}/billing?checkout=success`,
-    cancel_url: `${appUrl}/${input.locale}/billing?checkout=canceled`,
-  });
+      subscription_data: {
+        metadata: { userId: input.userId },
+        ...(grantTrial ? { trial_period_days: trialDays } : {}),
+      },
+      success_url: `${appUrl}/${input.locale}/billing?checkout=success`,
+      cancel_url: `${appUrl}/${input.locale}/billing?checkout=canceled`,
+    });
+  } catch (error) {
+    console.error("Failed to create Stripe Checkout session", error);
+    throw new BillingError(
+      "STRIPE_CHECKOUT_FAILED",
+      "Failed to create Stripe Checkout session.",
+    );
+  }
 
   if (!checkoutSession.url) {
     throw new BillingError(
@@ -271,10 +307,19 @@ export async function createPortalSessionForUser(
     );
   }
 
-  const portalSession = await stripeClient.billingPortal.sessions.create({
-    customer: existing.stripeCustomerId,
-    return_url: `${getAppUrl()}/${input.locale}/billing`,
-  });
+  let portalSession: Stripe.BillingPortal.Session;
+  try {
+    portalSession = await stripeClient.billingPortal.sessions.create({
+      customer: existing.stripeCustomerId,
+      return_url: `${getAppUrl()}/${input.locale}/billing`,
+    });
+  } catch (error) {
+    console.error("Failed to create Stripe Billing Portal session", error);
+    throw new BillingError(
+      "STRIPE_PORTAL_FAILED",
+      "Failed to create Stripe Billing Portal session.",
+    );
+  }
 
   if (!portalSession.url) {
     throw new BillingError(
@@ -406,7 +451,11 @@ async function handleInvoiceEvent(
   }
 
   // Do not overwrite "trialing" with "active" on $0 trial-start invoices
-  if (nextStatus === "active" && existing.status === "trialing") {
+  if (
+    nextStatus === "active" &&
+    existing.status === "trialing" &&
+    invoice.amount_paid === 0
+  ) {
     return;
   }
 
@@ -475,6 +524,21 @@ export async function syncStripeWebhookEvent(
   });
 }
 
+function isIgnorableStripeCancelError(error: unknown): boolean {
+  if (!error || typeof error !== "object") {
+    return false;
+  }
+  const err = error as { code?: string; statusCode?: number; message?: string };
+  if (err.code === "resource_missing" || err.statusCode === 404) {
+    return true;
+  }
+  const message = err.message?.toLowerCase() ?? "";
+  return (
+    message.includes("already canceled") ||
+    message.includes("already cancelled")
+  );
+}
+
 /**
  * Cancels any active or trialing Stripe Subscription before Better Auth deletes a User.
  * Propagates Stripe errors so account deletion aborts cleanly without orphaning paid subscriptions.
@@ -501,12 +565,21 @@ export async function cancelUserSubscriptionOnAccountDelete(
     "trialing",
     "past_due",
     "incomplete",
+    "unpaid",
+    "paused",
   ]);
   if (!cancellableStatuses.has(existing.status)) {
     return;
   }
 
-  await stripeClient.subscriptions.cancel(existing.stripeSubscriptionId);
+  try {
+    await stripeClient.subscriptions.cancel(existing.stripeSubscriptionId);
+  } catch (error) {
+    if (isIgnorableStripeCancelError(error)) {
+      return;
+    }
+    throw error;
+  }
 }
 
 registerBeforeUserDeleteHook("stripe-billing", async (user) => {

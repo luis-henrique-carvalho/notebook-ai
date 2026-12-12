@@ -50,6 +50,48 @@ export function ProUpgradeCard({
       ? t("plans.pro.periodMonth")
       : t("plans.pro.periodYear");
 
+  function renderTrialNote() {
+    if (entitlement.trialEligible) {
+      return (
+        <Typography variant="muted" className="text-sm">
+          {t("plans.pro.trialEligibleNote", {
+            days: entitlement.trialDays,
+          })}
+        </Typography>
+      );
+    }
+    if (entitlement.trialDays > 0) {
+      return (
+        <Typography variant="muted" className="text-xs">
+          {t("plans.pro.trialUsedNote")}
+        </Typography>
+      );
+    }
+    return null;
+  }
+
+  function renderCtaIcon() {
+    if (isPending) {
+      return <Spinner aria-hidden="true" />;
+    }
+    if (entitlement.trialEligible) {
+      return <SparklesIcon data-icon="inline-start" aria-hidden="true" />;
+    }
+    return <CreditCardIcon data-icon="inline-start" aria-hidden="true" />;
+  }
+
+  function getCtaLabel() {
+    if (isPending) {
+      return t("plans.pro.redirecting");
+    }
+    if (entitlement.trialEligible) {
+      return t("plans.pro.ctaStartTrial", {
+        days: entitlement.trialDays,
+      });
+    }
+    return t("plans.pro.ctaUpgrade");
+  }
+
   return (
     <Card className="flex flex-col border-primary/40 lg:col-span-6">
       <CardHeader>
@@ -84,34 +126,12 @@ export function ProUpgradeCard({
           <span className="text-sm text-muted-foreground">{proPeriod}</span>
         </div>
 
-        {entitlement.trialEligible ? (
-          <Typography variant="muted" className="text-sm">
-            {t("plans.pro.trialEligibleNote", {
-              days: entitlement.trialDays,
-            })}
-          </Typography>
-        ) : entitlement.trialDays > 0 ? (
-          <Typography variant="muted" className="text-xs">
-            {t("plans.pro.trialUsedNote")}
-          </Typography>
-        ) : null}
+        {renderTrialNote()}
       </CardContent>
       <CardFooter className="mt-auto">
         <Button className="w-full" disabled={isPending} onClick={onUpgrade}>
-          {isPending ? (
-            <Spinner aria-hidden="true" />
-          ) : entitlement.trialEligible ? (
-            <SparklesIcon data-icon="inline-start" aria-hidden="true" />
-          ) : (
-            <CreditCardIcon data-icon="inline-start" aria-hidden="true" />
-          )}
-          {isPending
-            ? t("plans.pro.redirecting")
-            : entitlement.trialEligible
-              ? t("plans.pro.ctaStartTrial", {
-                  days: entitlement.trialDays,
-                })
-              : t("plans.pro.ctaUpgrade")}
+          {renderCtaIcon()}
+          {getCtaLabel()}
         </Button>
       </CardFooter>
     </Card>
