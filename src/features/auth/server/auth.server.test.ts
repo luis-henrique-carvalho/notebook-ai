@@ -13,6 +13,7 @@ import {
 vi.mock("server-only", () => ({}));
 
 import { account, session, user, verification } from "@/db/schema";
+import { loadMessages } from "@/i18n/messages";
 import { createAuth } from "@/lib/auth";
 import { resend } from "@/lib/resend";
 import { createTestDb } from "@/test-utils/postgres-db";
@@ -191,6 +192,58 @@ describe("auth-emails.server", () => {
           url: "http://localhost:3000/reset-password?token=reset123",
         }),
       ).rejects.toThrow(/Invalid sender/);
+    });
+
+    it("loads verification and password-reset copy from messages/<locale>/auth.json including fallback recipient", async () => {
+      vi.stubEnv("RESEND_API_KEY", "re_live_test_key_123");
+      const sendSpy = vi.spyOn(resend.emails, "send").mockResolvedValue({
+        data: { id: "email_catalog" },
+        error: null,
+        headers: null,
+      });
+
+      const [enMessages, ptBrMessages] = await Promise.all([
+        loadMessages("en"),
+        loadMessages("pt-BR"),
+      ]);
+
+      await sendVerificationEmailMessage({
+        user: { name: "   ", email: "blank@example.com" },
+        url: "http://localhost:3000/api/auth/verify-email?token=t1",
+      });
+
+      expect(sendSpy).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          subject: enMessages.Auth.emails.verification.subject,
+          html: expect.stringContaining(
+            `Hi ${enMessages.Auth.emails.fallbackRecipient},`,
+          ),
+          text: expect.stringContaining(
+            enMessages.Auth.emails.verification.body,
+          ),
+        }),
+      );
+
+      await sendPasswordResetEmailMessage({
+        user: { name: "Ada <Admin>", email: "ada@example.com" },
+        url: "http://localhost:3000/reset-password?token=t2",
+        request: new Request(
+          "http://localhost:3000/api/auth/request-password-reset",
+          {
+            headers: { cookie: "NEXT_LOCALE=pt-BR" },
+          },
+        ),
+      });
+
+      expect(sendSpy).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          subject: ptBrMessages.Auth.emails.passwordReset.subject,
+          html: expect.stringContaining("Olá, Ada &lt;Admin&gt;,"),
+          text: expect.stringContaining(
+            ptBrMessages.Auth.emails.passwordReset.footer,
+          ),
+        }),
+      );
     });
   });
 });

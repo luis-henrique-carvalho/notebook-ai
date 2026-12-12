@@ -1,5 +1,7 @@
 import "server-only";
 
+import { createTranslator } from "next-intl";
+import { loadMessages } from "@/i18n/messages";
 import { type AppLocale, isAppLocale, routing } from "@/i18n/routing";
 import { resend } from "@/lib/resend";
 
@@ -17,63 +19,6 @@ export interface SendAuthEmailParams {
   url: string;
   request?: Request;
 }
-
-interface EmailCopy {
-  subject: string;
-  heading: string;
-  greeting: (name: string) => string;
-  body: string;
-  ctaLabel: string;
-  fallbackLabel: string;
-  footer: string;
-}
-
-const EMAIL_COPY: Record<AuthEmailKind, Record<AppLocale, EmailCopy>> = {
-  verification: {
-    en: {
-      subject: "Verify your NotebookAi email address",
-      heading: "Confirm your email address",
-      greeting: (name) => `Hi ${name},`,
-      body: "Thanks for signing up for NotebookAi. Open the link below to verify your email address and unlock your workspace.",
-      ctaLabel: "Verify email address",
-      fallbackLabel: "Or copy and paste this URL into your browser:",
-      footer:
-        "If you did not create a NotebookAi account, you can ignore this email.",
-    },
-    "pt-BR": {
-      subject: "Verifique seu e-mail no NotebookAi",
-      heading: "Confirme seu endereço de e-mail",
-      greeting: (name) => `Olá, ${name},`,
-      body: "Obrigado por se cadastrar no NotebookAi. Abra o link abaixo para confirmar seu endereço de e-mail e liberar seu espaço de trabalho.",
-      ctaLabel: "Verificar e-mail",
-      fallbackLabel: "Ou copie e cole este link no seu navegador:",
-      footer:
-        "Se você não criou uma conta no NotebookAi, pode ignorar este e-mail.",
-    },
-  },
-  passwordReset: {
-    en: {
-      subject: "Reset your NotebookAi password",
-      heading: "Reset your password",
-      greeting: (name) => `Hi ${name},`,
-      body: "We received a request to reset your NotebookAi password. Use the link below to choose a new password.",
-      ctaLabel: "Reset password",
-      fallbackLabel: "Or copy and paste this URL into your browser:",
-      footer:
-        "If you did not request a password reset, you can safely ignore this email.",
-    },
-    "pt-BR": {
-      subject: "Redefina sua senha no NotebookAi",
-      heading: "Redefinir sua senha",
-      greeting: (name) => `Olá, ${name},`,
-      body: "Recebemos uma solicitação para redefinir a senha da sua conta no NotebookAi. Use o link abaixo para escolher uma nova senha.",
-      ctaLabel: "Redefinir senha",
-      fallbackLabel: "Ou copie e cole este link no seu navegador:",
-      footer:
-        "Se você não solicitou a redefinição de senha, pode ignorar este e-mail com segurança.",
-    },
-  },
-};
 
 function matchSupportedLocale(candidate: string): AppLocale | null {
   const trimmed = candidate.trim();
@@ -197,45 +142,57 @@ function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
-function buildEmailContent(
+async function buildEmailContent(
   kind: AuthEmailKind,
   locale: AppLocale,
   recipientName: string,
   url: string,
 ) {
-  const copy = EMAIL_COPY[kind][locale];
-  const safeName = escapeHtml(recipientName || "there");
+  const messages = await loadMessages(locale);
+  const t = createTranslator({
+    locale,
+    messages,
+    namespace: "Auth.emails",
+  });
+
+  const displayName = recipientName.trim() || t("fallbackRecipient");
+  const subject = t(`${kind}.subject`);
+  const heading = t(`${kind}.heading`);
+  const greeting = t(`${kind}.greeting`, { name: displayName });
+  const body = t(`${kind}.body`);
+  const ctaLabel = t(`${kind}.ctaLabel`);
+  const fallbackLabel = t(`${kind}.fallbackLabel`);
+  const footer = t(`${kind}.footer`);
   const safeUrl = escapeHtml(url);
-  const greeting = copy.greeting(safeName);
 
   const html = [
     `<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; color: #18181b;">`,
-    `  <h1 style="font-size: 20px; margin: 0 0 16px;">${escapeHtml(copy.heading)}</h1>`,
-    `  <p style="margin: 0 0 12px;">${greeting}</p>`,
-    `  <p style="margin: 0 0 24px; line-height: 1.5;">${escapeHtml(copy.body)}</p>`,
+    `  <h1 style="font-size: 20px; margin: 0 0 16px;">${escapeHtml(heading)}</h1>`,
+    `  <p style="margin: 0 0 12px;">${escapeHtml(greeting)}</p>`,
+    `  <p style="margin: 0 0 24px; line-height: 1.5;">${escapeHtml(body)}</p>`,
     `  <p style="margin: 0 0 24px;">`,
-    `    <a href="${safeUrl}" style="display: inline-block; padding: 10px 18px; background: #18181b; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: 500;">${escapeHtml(copy.ctaLabel)}</a>`,
+    `    <a href="${safeUrl}" style="display: inline-block; padding: 10px 18px; background: #18181b; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: 500;">${escapeHtml(ctaLabel)}</a>`,
     `  </p>`,
-    `  <p style="margin: 0 0 8px; font-size: 13px; color: #52525b;">${escapeHtml(copy.fallbackLabel)}</p>`,
+    `  <p style="margin: 0 0 8px; font-size: 13px; color: #52525b;">${escapeHtml(fallbackLabel)}</p>`,
     `  <p style="margin: 0 0 24px; font-size: 13px; word-break: break-all; color: #27272a;">${safeUrl}</p>`,
     `  <hr style="border: 0; border-top: 1px solid #e4e4e7; margin: 24px 0;" />`,
-    `  <p style="margin: 0; font-size: 12px; color: #71717a;">${escapeHtml(copy.footer)}</p>`,
+    `  <p style="margin: 0; font-size: 12px; color: #71717a;">${escapeHtml(footer)}</p>`,
     `</div>`,
   ].join("\n");
 
   const text = [
-    copy.heading,
+    heading,
     "",
-    copy.greeting(recipientName || "there"),
+    greeting,
     "",
-    copy.body,
+    body,
     "",
-    `${copy.ctaLabel}: ${url}`,
+    `${ctaLabel}: ${url}`,
     "",
-    copy.footer,
+    footer,
   ].join("\n");
 
-  return { subject: copy.subject, html, text };
+  return { subject, html, text };
 }
 
 function hasLiveResendKey(): boolean {
@@ -261,7 +218,7 @@ async function deliverAuthEmail(
   { user, url, request }: SendAuthEmailParams,
 ): Promise<void> {
   const locale = resolveLocaleFromRequest(request);
-  const { subject, html, text } = buildEmailContent(
+  const { subject, html, text } = await buildEmailContent(
     kind,
     locale,
     user.name,
