@@ -102,7 +102,13 @@ export function createAuth(database: AuthDatabase = db) {
     databaseHooks: {
       user: {
         create: { after: enqueueWelcomeIfVerified },
-        update: { after: enqueueWelcomeIfVerified },
+        update: {
+          after: async (user, context) => {
+            if (context?.path?.startsWith("/callback/")) {
+              await enqueueWelcomeIfVerified(user, context);
+            }
+          },
+        },
       },
     },
     socialProviders: buildSocialProviders(),
