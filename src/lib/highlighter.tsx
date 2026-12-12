@@ -1,3 +1,4 @@
+// shadcn-ignore: Shiki syntax highlighter token renderer
 import * as React from "react";
 import {
   createHighlighterCore,

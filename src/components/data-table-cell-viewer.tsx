@@ -75,6 +75,7 @@ export function TableCellViewer({ item }: { item: DashboardTableRow }) {
             Showing total visitors for the last 6 months
           </DrawerDescription>
         </DrawerHeader>
+        {/* shadcn-ignore: scroll */}
         <div className="flex flex-col gap-4 overflow-y-auto px-4 text-sm">
           {!isMobile && (
             <>
