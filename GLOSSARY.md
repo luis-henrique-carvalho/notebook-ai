@@ -23,3 +23,19 @@ _Avoid_: OTP code (when link-based), Confirmation object
 **Locale**:
 An active application language identifier (`en` or `pt-BR`) carried in the URL path prefix and user preference cookie.
 _Avoid_: Lang, Language code, Region
+
+**Plan**:
+A server-defined billing tier (`free` or `pro`) mapped to Stripe price identifiers (`monthly` / `annual`) without trusting client-supplied prices.
+_Avoid_: Tier object, Product SKU
+
+**Subscription**:
+A persisted Stripe billing lifecycle record (`active`, `trialing`, `past_due`, `canceled`, `incomplete`) owned by a **User**, including trial eligibility and period boundaries.
+_Avoid_: Membership, Plan status alone
+
+**StorageObject**:
+A binary file stored in S3-compatible object storage under a **User**-scoped key, validated by MIME allowlist, size limit, and magic bytes.
+_Avoid_: Attachment (unless domain-specific), Blob record
+
+**BackgroundJob**:
+A durable, step-based asynchronous Inngest workflow (such as email delivery or LLM inference) triggered by an authenticated server boundary or scheduled cron.
+_Avoid_: Cron script, Queue item alone
