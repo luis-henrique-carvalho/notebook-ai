@@ -8,6 +8,7 @@ import {
   sendVerificationEmailMessage,
 } from "@/features/auth/server/auth-emails.server";
 import { runBeforeUserDeleteCleanup } from "@/features/auth/server/user-delete-cleanup.server";
+import "@/features/billing/server/billing.server";
 
 export type AuthDatabase = typeof db;
 
