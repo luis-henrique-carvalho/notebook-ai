@@ -42,8 +42,8 @@ describe("runAiInferenceJob", () => {
     vi.unstubAllEnvs();
   });
 
-  it("configures the Inngest function with expected id and retries", () => {
-    expect(runAiInferenceJob.id()).toBe("fastnext-app-ai-infer-job");
+  it("configures the Inngest function with expected id", () => {
+    expect(runAiInferenceJob.id()).toBe("ai-infer-job");
   });
 
   it("runs OpenAI inference via step.ai.infer and returns normalized result", async () => {
