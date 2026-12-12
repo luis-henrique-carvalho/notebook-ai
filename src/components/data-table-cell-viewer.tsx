@@ -38,17 +38,25 @@ const rawChartData = [
 ] as const;
 
 const TYPE_VALUES = [
-  "Table of Contents",
-  "Executive Summary",
-  "Technical Approach",
-  "Design",
-  "Capabilities",
-  "Focus Documents",
+  "Cover page",
+  "Table of contents",
+  "Technical content",
+  "Plain language",
+  "Legal",
+  "Visual",
+  "Financial",
+  "Research",
+  "Planning",
   "Narrative",
-  "Cover Page",
 ] as const;
 
-const STATUS_VALUES = ["Done", "In Progress", "Not Started"] as const;
+const STATUS_VALUES = ["Done", "In Process", "Not Started"] as const;
+
+const DEFAULT_REVIEWERS = [
+  "Eddie Lake",
+  "Jamik Tashpulatov",
+  "Emily Whalen",
+] as const;
 
 export function TableCellViewer({ item }: { item: DashboardTableRow }) {
   const tTable = useTranslations("Dashboard.table");
@@ -79,25 +87,40 @@ export function TableCellViewer({ item }: { item: DashboardTableRow }) {
     [tTable],
   );
 
-  const typeItems = React.useMemo(
-    () =>
-      TYPE_VALUES.map((value) => ({
-        value,
-        label: tTable.has(`types.${value}`) ? tTable(`types.${value}`) : value,
-      })),
-    [tTable],
-  );
+  const typeItems = React.useMemo(() => {
+    const values: string[] = [...TYPE_VALUES];
+    if (item.type && !values.includes(item.type)) {
+      values.push(item.type);
+    }
+    return values.map((value) => ({
+      value,
+      label: tTable.has(`types.${value}`) ? tTable(`types.${value}`) : value,
+    }));
+  }, [item.type, tTable]);
 
-  const statusItems = React.useMemo(
-    () =>
-      STATUS_VALUES.map((value) => ({
-        value,
-        label: tTable.has(`statuses.${value}`)
-          ? tTable(`statuses.${value}`)
-          : value,
-      })),
-    [tTable],
-  );
+  const statusItems = React.useMemo(() => {
+    const values: string[] = [...STATUS_VALUES];
+    if (item.status && !values.includes(item.status)) {
+      values.push(item.status);
+    }
+    return values.map((value) => ({
+      value,
+      label: tTable.has(`statuses.${value}`)
+        ? tTable(`statuses.${value}`)
+        : value,
+    }));
+  }, [item.status, tTable]);
+
+  const reviewerValue =
+    item.reviewer === "Assign reviewer" ? undefined : item.reviewer;
+
+  const reviewerItems = React.useMemo(() => {
+    const values: string[] = [...DEFAULT_REVIEWERS];
+    if (reviewerValue && !values.includes(reviewerValue)) {
+      values.push(reviewerValue);
+    }
+    return values.map((value) => ({ label: value, value }));
+  }, [reviewerValue]);
 
   return (
     <Drawer swipeDirection={isMobile ? "down" : "right"}>
@@ -183,14 +206,7 @@ export function TableCellViewer({ item }: { item: DashboardTableRow }) {
             </div>
             <div className="flex flex-col gap-3">
               <Label htmlFor="reviewer">{tTable("columns.reviewer")}</Label>
-              <Select
-                defaultValue={item.reviewer}
-                items={[
-                  { label: "Eddie Lake", value: "Eddie Lake" },
-                  { label: "Jamik Tashpulatov", value: "Jamik Tashpulatov" },
-                  { label: "Emily Whalen", value: "Emily Whalen" },
-                ]}
-              >
+              <Select defaultValue={reviewerValue} items={reviewerItems}>
                 <SelectTrigger id="reviewer" className="w-full">
                   <SelectValue
                     placeholder={tTable("viewer.reviewerPlaceholder")}
@@ -198,11 +214,11 @@ export function TableCellViewer({ item }: { item: DashboardTableRow }) {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
-                    <SelectItem value="Eddie Lake">Eddie Lake</SelectItem>
-                    <SelectItem value="Jamik Tashpulatov">
-                      Jamik Tashpulatov
-                    </SelectItem>
-                    <SelectItem value="Emily Whalen">Emily Whalen</SelectItem>
+                    {reviewerItems.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
                   </SelectGroup>
                 </SelectContent>
               </Select>

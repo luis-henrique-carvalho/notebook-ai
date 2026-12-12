@@ -144,6 +144,7 @@ export const sendWelcomeEmailJob = inngest.createFunction(
     id: "send-welcome-email-job",
     name: "Send Welcome Email Background Job",
     retries: 3,
+    idempotency: "event.data.userId",
   },
   { event: USER_WELCOME_EVENT },
   executeWelcomeEmail,

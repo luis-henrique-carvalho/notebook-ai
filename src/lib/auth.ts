@@ -35,6 +35,7 @@ async function enqueueWelcomeEmailBestEffort(
 ): Promise<void> {
   try {
     await inngest.send({
+      id: `user-welcome:${targetUser.id}`,
       name: USER_WELCOME_EVENT,
       data: {
         userId: targetUser.id,
@@ -45,6 +46,15 @@ async function enqueueWelcomeEmailBestEffort(
     });
   } catch (error) {
     console.warn("[auth] Failed to enqueue welcome email job", error);
+  }
+}
+
+async function enqueueWelcomeIfVerified(
+  user: { id: string; email: string; name: string; emailVerified: boolean },
+  context: { request?: Request | null } | null | undefined,
+): Promise<void> {
+  if (user.emailVerified) {
+    await enqueueWelcomeEmailBestEffort(user, context?.request ?? undefined);
   }
 }
 
@@ -91,16 +101,8 @@ export function createAuth(database: AuthDatabase = db) {
     },
     databaseHooks: {
       user: {
-        create: {
-          after: async (user, context) => {
-            if (user.emailVerified) {
-              await enqueueWelcomeEmailBestEffort(
-                user,
-                context?.request ?? undefined,
-              );
-            }
-          },
-        },
+        create: { after: enqueueWelcomeIfVerified },
+        update: { after: enqueueWelcomeIfVerified },
       },
     },
     socialProviders: buildSocialProviders(),

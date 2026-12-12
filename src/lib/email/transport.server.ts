@@ -47,6 +47,21 @@ export function escapeEmailHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
+function assertHttpUrl(rawUrl: string): void {
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    throw new Error("Invalid transactional email CTA URL");
+  }
+
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new Error(
+      `Unsupported transactional email CTA URL protocol: ${parsed.protocol}`,
+    );
+  }
+}
+
 /**
  * Wraps email body sections in the shared clean HTML and plain-text boilerplate layout.
  */
@@ -56,8 +71,10 @@ export function renderEmailLayout(params: {
   body: string;
   ctaLabel: string;
   ctaUrl: string;
+  fallbackLabel?: string;
   footer: string;
 }): { html: string; text: string } {
+  assertHttpUrl(params.ctaUrl);
   const safeUrl = escapeEmailHtml(params.ctaUrl);
 
   const html = [
@@ -68,6 +85,12 @@ export function renderEmailLayout(params: {
     `  <p style="margin: 0 0 24px;">`,
     `    <a href="${safeUrl}" style="display: inline-block; padding: 10px 18px; background: #18181b; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: 500;">${escapeEmailHtml(params.ctaLabel)}</a>`,
     `  </p>`,
+    ...(params.fallbackLabel
+      ? [
+          `  <p style="margin: 0 0 8px; font-size: 13px; color: #52525b;">${escapeEmailHtml(params.fallbackLabel)}</p>`,
+          `  <p style="margin: 0 0 24px; font-size: 13px; word-break: break-all; color: #27272a;">${safeUrl}</p>`,
+        ]
+      : []),
     `  <hr style="border: 0; border-top: 1px solid #e4e4e7; margin: 24px 0;" />`,
     `  <p style="margin: 0; font-size: 12px; color: #71717a;">${escapeEmailHtml(params.footer)}</p>`,
     `</div>`,

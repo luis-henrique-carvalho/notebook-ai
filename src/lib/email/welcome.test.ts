@@ -3,7 +3,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 
 import { resend } from "@/lib/resend";
-import { getEmailSender, isLiveEmailEnabled } from "./transport.server";
+import {
+  getEmailSender,
+  isLiveEmailEnabled,
+  renderEmailLayout,
+} from "./transport.server";
 import { buildWelcomeEmail, sendWelcomeEmail } from "./welcome.server";
 
 describe("transactional email helpers & welcome template", () => {
@@ -55,6 +59,30 @@ describe("transactional email helpers & welcome template", () => {
     expect(ptEmail.subject).toMatch(/boas-vindas|bem-vindo/i);
     expect(ptEmail.html).toContain("http://localhost:3000/pt-BR/dashboard");
     expect(ptEmail.text).toContain("http://localhost:3000/pt-BR/dashboard");
+  });
+
+  it("rejects non-http(s) ctaUrl values in renderEmailLayout", () => {
+    expect(() =>
+      renderEmailLayout({
+        heading: "Hello",
+        greeting: "Hi",
+        body: "Body",
+        ctaLabel: "Open",
+        ctaUrl: "javascript:alert(1)",
+        footer: "Footer",
+      }),
+    ).toThrow(/protocol/i);
+
+    expect(() =>
+      renderEmailLayout({
+        heading: "Hello",
+        greeting: "Hi",
+        body: "Body",
+        ctaLabel: "Open",
+        ctaUrl: "not-a-url",
+        footer: "Footer",
+      }),
+    ).toThrow(/Invalid transactional email CTA URL/);
   });
 
   it("logs safely to console when RESEND_API_KEY is placeholder in non-production", async () => {

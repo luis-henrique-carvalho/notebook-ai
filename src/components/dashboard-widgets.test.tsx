@@ -1,8 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
 import { ChartAreaInteractive } from "@/components/chart-area-interactive";
 import { DataTable } from "@/components/data-table";
+import { TableCellViewer } from "@/components/data-table-cell-viewer";
 import type { DashboardTableRow } from "@/components/data-table-schema";
 import { SectionCards } from "@/components/section-cards";
 import { loadMessages } from "@/i18n/messages";
@@ -95,5 +96,35 @@ describe("Dashboard widgets i18n (pt-BR)", () => {
     expect(screen.queryByText("Section Type")).toBeNull();
     expect(screen.queryByText("Rows per page")).toBeNull();
     expect(screen.queryByText("Add Section")).toBeNull();
+  });
+
+  it("opens TableCellViewer in pt-BR with localized select labels and reviewer placeholder", async () => {
+    const row: DashboardTableRow = {
+      id: 3,
+      header: "System Architecture",
+      type: "Technical content",
+      status: "In Process",
+      target: "12",
+      limit: "8",
+      reviewer: "Assign reviewer",
+    };
+
+    render(
+      <NextIntlClientProvider locale="pt-BR" messages={ptBrMessages}>
+        <TableCellViewer item={row} />
+      </NextIntlClientProvider>,
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "System Architecture" }),
+    );
+
+    expect(await screen.findByText("Conteúdo técnico")).toBeTruthy();
+    expect(screen.getByText("Em andamento")).toBeTruthy();
+    expect(screen.getByText("Selecionar revisor")).toBeTruthy();
+
+    expect(screen.queryByText("Technical content")).toBeNull();
+    expect(screen.queryByText("In Process")).toBeNull();
+    expect(screen.queryByText("Assign reviewer")).toBeNull();
   });
 });
