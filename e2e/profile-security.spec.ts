@@ -78,10 +78,18 @@ test.describe("Profile security & self-service account deletion", () => {
       page.getByRole("heading", { level: 1, name: "Profile" }),
     ).toBeVisible();
 
-    await expect(page.getByText("Active sessions")).toBeVisible();
-    await expect(page.getByText("Current session")).toBeVisible();
-    await expect(page.getByText("Connected accounts")).toBeVisible();
-    await expect(page.getByText("Email & password")).toBeVisible();
+    await expect(
+      page.getByText("Active sessions", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Current session", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Connected accounts", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Email & password", { exact: true }),
+    ).toBeVisible();
 
     await assertNoHorizontalOverflow(page);
     await page.setViewportSize({ width: 390, height: 844 });
