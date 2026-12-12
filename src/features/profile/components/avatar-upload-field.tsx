@@ -50,13 +50,13 @@ export function AvatarUploadField({
           {getInitials(name)}
         </AvatarFallback>
       </Avatar>
-      <div className="flex flex-col gap-1.5">
+      <div className="relative flex min-w-0 flex-col gap-1.5">
         <Input
           ref={fileInputRef}
           id="profile-avatar-file"
           type="file"
           accept="image/png,image/jpeg,image/webp"
-          className="sr-only"
+          className="sr-only h-px! w-px!"
           aria-label={t("avatarUploadLabel")}
           onChange={onFileChange}
         />
