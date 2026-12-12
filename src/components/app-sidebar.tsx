@@ -1,7 +1,12 @@
 "use client";
 
 import type { ComponentProps } from "react";
-import { BookOpenIcon, HomeIcon, LayoutDashboardIcon } from "lucide-react";
+import {
+  BookOpenIcon,
+  CircleUserRoundIcon,
+  HomeIcon,
+  LayoutDashboardIcon,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { NavMain } from "@/components/nav-main";
 import { NavSecondary } from "@/components/nav-secondary";
@@ -36,6 +41,12 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
       url: "/dashboard",
       icon: <LayoutDashboardIcon aria-hidden="true" />,
       isActive: pathname === "/dashboard",
+    },
+    {
+      title: tCommon("nav.profile"),
+      url: "/profile",
+      icon: <CircleUserRoundIcon aria-hidden="true" />,
+      isActive: pathname === "/profile",
     },
   ];
 

@@ -1,0 +1,54 @@
+{
+  "metadata": {
+    "title": "Perfil — NotebookAi",
+    "description": "Gerencie seus dados pessoais, avatar e senha."
+  },
+  "title": "Perfil",
+  "subtitle": "Gerencie suas informações da conta, avatar e segurança da senha.",
+  "overview": {
+    "title": "Resumo da conta",
+    "description": "Sua identidade verificada e status atual da sessão.",
+    "userIdLabel": "ID do usuário",
+    "emailLabel": "Endereço de e-mail",
+    "statusLabel": "Verificação",
+    "verifiedBadge": "Verificado",
+    "unverifiedBadge": "Verificação pendente",
+    "localeLabel": "Idioma preferido"
+  },
+  "details": {
+    "title": "Informações pessoais",
+    "description": "Atualize seu nome de exibição e uma URL de avatar opcional.",
+    "nameLabel": "Nome completo",
+    "namePlaceholder": "Seu nome",
+    "imageLabel": "URL do avatar",
+    "imagePlaceholder": "https://exemplo.com/avatar.png",
+    "imageHint": "Deixe vazio para usar suas iniciais.",
+    "submitButton": "Salvar alterações",
+    "savingButton": "Salvando...",
+    "successToast": "Perfil atualizado com sucesso."
+  },
+  "password": {
+    "title": "Senha e segurança",
+    "description": "Altere sua senha usando o Better Auth.",
+    "currentPasswordLabel": "Senha atual",
+    "currentPasswordPlaceholder": "Digite sua senha atual",
+    "newPasswordLabel": "Nova senha",
+    "newPasswordPlaceholder": "Mínimo de 8 caracteres",
+    "confirmPasswordLabel": "Confirmar nova senha",
+    "confirmPasswordPlaceholder": "Repita a nova senha",
+    "revokeOtherSessionsLabel": "Encerrar todas as outras sessões ativas",
+    "submitButton": "Atualizar senha",
+    "savingButton": "Atualizando...",
+    "successToast": "Senha atualizada com sucesso."
+  },
+  "errors": {
+    "nameRequired": "O nome deve ter pelo menos 2 caracteres.",
+    "invalidImageUrl": "Informe uma URL http ou https válida.",
+    "currentPasswordRequired": "A senha atual é obrigatória.",
+    "passwordMin": "A nova senha deve ter pelo menos 8 caracteres.",
+    "passwordsMismatch": "As novas senhas não coincidem.",
+    "INVALID_PASSWORD": "A senha atual está incorreta.",
+    "CREDENTIAL_ACCOUNT_NOT_FOUND": "Esta conta usa login social e não possui senha local.",
+    "GENERIC": "Não foi possível concluir a solicitação. Tente novamente."
+  }
+}

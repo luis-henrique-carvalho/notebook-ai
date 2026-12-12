@@ -6,6 +6,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ChartAreaInteractive } from "@/components/chart-area-interactive";
 import { DataTable } from "@/components/data-table";
 import { SectionCards } from "@/components/section-cards";
+import { PageHeader } from "@/components/shared/page-header";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -22,7 +23,6 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { Separator } from "@/components/ui/separator";
-import { Typography } from "@/components/ui/typography";
 import dashboardData from "@/features/dashboard/data/dashboard-data.json";
 import { resolveAppLocale, routing } from "@/i18n/routing";
 import { requireAuthenticatedSession } from "@/lib/session.server";
@@ -71,14 +71,12 @@ export default async function DashboardPage({
 
   return (
     <main className="flex flex-1 flex-col gap-4 py-4 md:gap-6 md:py-6">
-      <section className="flex flex-col gap-2 px-4 lg:px-6">
-        <Typography variant="h1" className="text-2xl font-semibold sm:text-3xl">
-          {tDashboard("welcome", { name: session.user.name })}
-        </Typography>
-        <Typography variant="muted" className="max-w-2xl text-sm sm:text-base">
-          {tDashboard("subtitle")}
-        </Typography>
-      </section>
+      <div className="px-4 lg:px-6">
+        <PageHeader
+          title={tDashboard("welcome", { name: session.user.name })}
+          description={tDashboard("subtitle")}
+        />
+      </div>
 
       <div className="@container/main flex flex-col gap-4 md:gap-6">
         <SectionCards />

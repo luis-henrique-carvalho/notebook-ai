@@ -44,7 +44,7 @@ function buildRequest(
 
 describe("classifyLocalizedRoute", () => {
   it("exposes explicit protected and guest-only route groups", () => {
-    expect(PROTECTED_ROUTE_PREFIXES).toEqual(["/dashboard"]);
+    expect(PROTECTED_ROUTE_PREFIXES).toEqual(["/dashboard", "/profile"]);
     expect(GUEST_ONLY_ROUTES).toEqual([
       "/sign-in",
       "/sign-up",

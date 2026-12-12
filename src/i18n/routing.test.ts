@@ -78,12 +78,14 @@ describe("i18n routing and message catalogs", () => {
       "Common",
       "Dashboard",
       "Landing",
+      "Profile",
     ]);
     expect(Object.keys(ptBrMessages).sort()).toEqual([
       "Auth",
       "Common",
       "Dashboard",
       "Landing",
+      "Profile",
     ]);
 
     const enLeaves = collectLeafKeys({ ...enMessages });

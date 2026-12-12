@@ -5,7 +5,7 @@ import { isAppLocale, routing, type AppLocale } from "@/i18n/routing";
 
 const handleI18nRouting = createMiddleware(routing);
 
-export const PROTECTED_ROUTE_PREFIXES = ["/dashboard"] as const;
+export const PROTECTED_ROUTE_PREFIXES = ["/dashboard", "/profile"] as const;
 
 export const GUEST_ONLY_ROUTES = [
   "/sign-in",

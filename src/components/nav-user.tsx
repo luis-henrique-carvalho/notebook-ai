@@ -152,7 +152,7 @@ export function NavUser({ user }: { user: SessionUser }) {
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem onClick={() => router.push("/dashboard")}>
+              <DropdownMenuItem onClick={() => router.push("/profile")}>
                 <CircleUserRoundIcon aria-hidden="true" />
                 {t("sidebar.account")}
               </DropdownMenuItem>
