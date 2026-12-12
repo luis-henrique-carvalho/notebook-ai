@@ -1,21 +1,56 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { inngest } from "@/lib/inngest/client";
+import { getCurrentSession } from "@/lib/session.server";
+
+const triggerInngestSchema = z.object({
+  taskId: z.string().trim().min(1).max(128).optional(),
+  message: z.string().trim().min(1).max(1000).optional(),
+});
 
 /**
- * Example API Endpoint to trigger/enqueue an Inngest background event
+ * Authenticated utility endpoint to enqueue an Inngest background task.
  * POST /api/inngest/trigger
  */
 export async function POST(req: Request) {
-  try {
-    const body = await req.json().catch(() => ({}));
-    const taskId = body.taskId || `task_${Date.now()}`;
+  const session = await getCurrentSession();
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
-    // Send an event to Inngest to trigger the background function
+  let rawBody: unknown = {};
+  const rawText = await req.text();
+  if (rawText.trim().length > 0) {
+    try {
+      rawBody = JSON.parse(rawText);
+    } catch {
+      return NextResponse.json(
+        { error: "Invalid JSON payload" },
+        { status: 400 },
+      );
+    }
+  }
+
+  const parsed = triggerInngestSchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return NextResponse.json(
+      {
+        error: "Invalid request payload",
+        details: parsed.error.flatten().fieldErrors,
+      },
+      { status: 400 },
+    );
+  }
+
+  try {
+    const taskId = parsed.data.taskId ?? `task_${Date.now()}`;
     const result = await inngest.send({
       name: "app/task.process",
       data: {
         taskId,
-        message: body.message || "Background task triggered from API route",
+        userId: session.user.id,
+        message:
+          parsed.data.message ?? "Background task triggered from API route",
         timestamp: new Date().toISOString(),
       },
     });

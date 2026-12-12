@@ -1,5 +1,29 @@
 import { z } from "zod";
 
+export interface ActiveSessionDTO {
+  id: string;
+  token: string;
+  ipAddress: string | null;
+  userAgent: string | null;
+  createdAt: string;
+  expiresAt: string;
+  isCurrent: boolean;
+}
+
+export interface ConnectedAccountDTO {
+  id: string;
+  providerId: string;
+  accountId: string;
+  createdAt: string;
+  scopes: string[];
+}
+
+export interface ProfileSecurityData {
+  sessions: ActiveSessionDTO[];
+  accounts: ConnectedAccountDTO[];
+  googleOAuthEnabled: boolean;
+}
+
 export interface ProfileValidationMessages {
   nameRequired: string;
   invalidImageUrl: string;
@@ -66,16 +90,70 @@ export type ChangePasswordInput = z.infer<
 >;
 
 /**
- * Maps Better Auth profile/password error codes to localized `Profile.errors` keys.
+ * Maps Better Auth profile/password/security error codes to localized `Profile.errors` keys.
  */
 export function mapProfileErrorCode(
   code: string | undefined,
-): "INVALID_PASSWORD" | "CREDENTIAL_ACCOUNT_NOT_FOUND" | "GENERIC" {
+):
+  | "INVALID_PASSWORD"
+  | "CREDENTIAL_ACCOUNT_NOT_FOUND"
+  | "FAILED_TO_UNLINK_LAST_ACCOUNT"
+  | "SESSION_EXPIRED"
+  | "GENERIC" {
   if (code === "INVALID_PASSWORD") {
     return "INVALID_PASSWORD";
   }
   if (code === "CREDENTIAL_ACCOUNT_NOT_FOUND") {
     return "CREDENTIAL_ACCOUNT_NOT_FOUND";
   }
+  if (
+    code === "FAILED_TO_UNLINK_LAST_ACCOUNT" ||
+    code === "LAST_ACCOUNT_CANNOT_BE_UNLINKED"
+  ) {
+    return "FAILED_TO_UNLINK_LAST_ACCOUNT";
+  }
+  if (code === "SESSION_EXPIRED") {
+    return "SESSION_EXPIRED";
+  }
   return "GENERIC";
+}
+
+/**
+ * Summarizes a raw User-Agent string into a concise browser and OS label.
+ */
+export function formatUserAgent(userAgent: string | null): string | null {
+  if (!userAgent || !userAgent.trim()) {
+    return null;
+  }
+
+  let browser = "Browser";
+  if (userAgent.includes("Edg/")) {
+    browser = "Edge";
+  } else if (userAgent.includes("Chrome/") && !userAgent.includes("Chromium")) {
+    browser = "Chrome";
+  } else if (userAgent.includes("Firefox/")) {
+    browser = "Firefox";
+  } else if (userAgent.includes("Safari/") && !userAgent.includes("Chrome/")) {
+    browser = "Safari";
+  } else if (userAgent.includes("curl/")) {
+    browser = "curl";
+  }
+
+  let os = "";
+  if (userAgent.includes("Windows")) {
+    os = "Windows";
+  } else if (
+    userAgent.includes("Mac OS X") ||
+    userAgent.includes("Macintosh")
+  ) {
+    os = "macOS";
+  } else if (userAgent.includes("Android")) {
+    os = "Android";
+  } else if (userAgent.includes("iPhone") || userAgent.includes("iPad")) {
+    os = "iOS";
+  } else if (userAgent.includes("Linux")) {
+    os = "Linux";
+  }
+
+  return os ? `${browser} · ${os}` : browser;
 }

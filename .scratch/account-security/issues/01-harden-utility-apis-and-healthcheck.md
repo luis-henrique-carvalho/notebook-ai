@@ -4,10 +4,10 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Unauthenticated requests to `/api/emails/send` and `/api/inngest/trigger` return HTTP `401`
-- [ ] Malformed payloads to both utility routes return HTTP `400` via Zod validation
-- [ ] Email delivery uses the configured `RESEND_FROM_EMAIL` sender (with safe fallback) instead of a hardcoded sender string
-- [ ] `GET /api/health` verifies PostgreSQL connectivity against ephemeral Postgres and returns HTTP `200` when reachable or HTTP `503` when the database check fails
-- [ ] Vitest unit/integration tests, ESLint, and TypeScript typecheck pass
+- [x] Unauthenticated requests to `/api/emails/send` and `/api/inngest/trigger` return HTTP `401`
+- [x] Malformed payloads to both utility routes return HTTP `400` via Zod validation
+- [x] Email delivery uses the configured `RESEND_FROM_EMAIL` sender (with safe fallback) instead of a hardcoded sender string
+- [x] `GET /api/health` verifies PostgreSQL connectivity against ephemeral Postgres and returns HTTP `200` when reachable or HTTP `503` when the database check fails
+- [x] Vitest unit/integration tests, ESLint, and TypeScript typecheck pass

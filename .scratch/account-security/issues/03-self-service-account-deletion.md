@@ -4,9 +4,9 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Authenticated `User`s can trigger account deletion from a localized Danger Zone card on `/[locale]/profile` only after completing an explicit confirmation dialog
-- [ ] Better Auth's `beforeDelete` hook runs server-side cleanup before deleting the `User` and aborts deletion cleanly if an active cancellation hook rejects
-- [ ] Deleting the `User` cascades removal of associated `Session` and `Account` records in PostgreSQL and redirects the browser to `/[locale]/sign-in`
-- [ ] Integration tests verify `beforeDelete` failure/success behavior against ephemeral Postgres, and Playwright E2E verifies full deletion of a disposable user account
+- [x] Authenticated `User`s can trigger account deletion from a localized Danger Zone card on `/[locale]/profile` only after completing an explicit confirmation dialog
+- [x] Better Auth's `beforeDelete` hook runs server-side cleanup before deleting the `User` and aborts deletion cleanly if an active cancellation hook rejects
+- [x] Deleting the `User` cascades removal of associated `Session` and `Account` records in PostgreSQL and redirects the browser to `/[locale]/sign-in`
+- [x] Integration tests verify `beforeDelete` failure/success behavior against ephemeral Postgres, and Playwright E2E verifies full deletion of a disposable user account

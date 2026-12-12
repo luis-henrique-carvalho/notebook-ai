@@ -41,6 +41,59 @@
     "savingButton": "Atualizando...",
     "successToast": "Senha atualizada com sucesso."
   },
+  "sessions": {
+    "title": "Sessões ativas",
+    "description": "Revise os dispositivos conectados à sua conta e encerre sessões desconhecidas.",
+    "currentBadge": "Sessão atual",
+    "otherBadge": "Outro dispositivo",
+    "unknownDevice": "Dispositivo desconhecido",
+    "unknownIp": "IP desconhecido",
+    "ipLabel": "IP: {ip}",
+    "expiresLabel": "Expira em {date}",
+    "revokeButton": "Revogar",
+    "revokingButton": "Revogando...",
+    "revokeAllButton": "Revogar outras sessões",
+    "revokingAllButton": "Revogando...",
+    "emptyTitle": "Nenhuma sessão ativa",
+    "emptyDescription": "Não há sessões ativas associadas à sua conta.",
+    "revokeSuccessToast": "Sessão revogada.",
+    "revokeAllSuccessToast": "Todas as outras sessões foram revogadas."
+  },
+  "accounts": {
+    "title": "Contas conectadas",
+    "description": "Gerencie os métodos de login vinculados à sua conta.",
+    "connectedBadge": "Conectada",
+    "notConnectedBadge": "Não conectada",
+    "credentialLabel": "E-mail e senha",
+    "googleLabel": "Google",
+    "unknownProvider": "Provedor: {provider}",
+    "linkGoogleButton": "Vincular Google",
+    "linkingGoogleButton": "Conectando...",
+    "googleUnavailableHint": "O login com Google não está configurado neste ambiente.",
+    "unlinkButton": "Desvincular",
+    "unlinkingButton": "Desvinculando...",
+    "soleMethodWarningTitle": "Método de login único",
+    "soleMethodWarning": "Você não pode desvincular seu único método de login. Defina uma senha ou vincule outro provedor primeiro.",
+    "unlinkSuccessToast": "Conta desvinculada com sucesso."
+  },
+  "deleteAccount": {
+    "title": "Zona de perigo",
+    "description": "Exclua permanentemente sua conta, sessões ativas e provedores vinculados. Esta ação não pode ser desfeita.",
+    "triggerButton": "Excluir conta",
+    "dialogTitle": "Excluir sua conta permanentemente?",
+    "dialogDescription": "Isso cancelará imediatamente qualquer assinatura ativa, revogará todas as sessões e apagará sua conta de forma permanente.",
+    "passwordLabel": "Confirme com sua senha",
+    "passwordPlaceholder": "Digite sua senha atual",
+    "confirmKeyword": "EXCLUIR",
+    "confirmTextLabel": "Digite EXCLUIR para confirmar",
+    "confirmTextPlaceholder": "EXCLUIR",
+    "cancelButton": "Cancelar",
+    "confirmButton": "Excluir minha conta",
+    "deletingButton": "Excluindo...",
+    "passwordRequiredError": "Digite sua senha para confirmar a exclusão da conta.",
+    "confirmTextMismatchError": "Digite EXCLUIR para confirmar a exclusão da conta.",
+    "successToast": "Sua conta foi excluída permanentemente."
+  },
   "errors": {
     "nameRequired": "O nome deve ter pelo menos 2 caracteres.",
     "invalidImageUrl": "Informe uma URL http ou https válida.",
@@ -49,6 +102,8 @@
     "passwordsMismatch": "As novas senhas não coincidem.",
     "INVALID_PASSWORD": "A senha atual está incorreta.",
     "CREDENTIAL_ACCOUNT_NOT_FOUND": "Esta conta usa login social e não possui senha local.",
+    "FAILED_TO_UNLINK_LAST_ACCOUNT": "Você não pode desvincular seu único método de login.",
+    "SESSION_EXPIRED": "Sua sessão não é mais recente. Entre novamente antes de excluir sua conta.",
     "GENERIC": "Não foi possível concluir a solicitação. Tente novamente."
   }
 }
