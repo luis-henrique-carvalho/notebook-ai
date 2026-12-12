@@ -4,9 +4,9 @@
 
 **Blocked by:** 01: Native Inngest step.ai Provider Config & Durable Inference BackgroundJob
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Unauthenticated calls to `triggerAiInferenceAction` are rejected cleanly without enqueuing any Inngest event
-- [ ] Invalid inference inputs fail Zod validation and missing provider API keys return a clear localized/typed error before calling `inngest.send`
-- [ ] Valid authenticated calls enqueue `app/ai.infer` with sanitized payload and server-attached `userId`, returning the created Inngest event IDs
-- [ ] Server Action boundary tests pass with mocked session and `inngest.send`, keeping Client Component isolation rules intact
+- [x] Unauthenticated calls to `triggerAiInferenceAction` are rejected cleanly without enqueuing any Inngest event
+- [x] Invalid inference inputs fail Zod validation and missing provider API keys return a clear localized/typed error before calling `inngest.send`
+- [x] Valid authenticated calls enqueue `app/ai.infer` with sanitized payload and server-attached `userId`, returning the created Inngest event IDs
+- [x] Server Action boundary tests pass with mocked session and `inngest.send`, keeping Client Component isolation rules intact
