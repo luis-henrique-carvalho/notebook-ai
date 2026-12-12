@@ -38,6 +38,9 @@ export function createAuth(database: AuthDatabase = db) {
       process.env.NEXT_PUBLIC_APP_URL ||
       "http://localhost:3000",
     secret: process.env.BETTER_AUTH_SECRET,
+    rateLimit: {
+      enabled: process.env.PLAYWRIGHT_TEST !== "1",
+    },
     database: drizzleAdapter(database, {
       provider: "pg",
       schema,

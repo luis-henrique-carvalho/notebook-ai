@@ -1,3 +1,4 @@
+// shadcn-ignore: Server Component page layout composing Shadcn billing cards
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
