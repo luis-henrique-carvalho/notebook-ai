@@ -201,7 +201,7 @@ describe("BillingPlanCards", () => {
 
     await waitFor(() => {
       expect(mockCreateCheckoutAction).toHaveBeenCalledTimes(1);
+      expect((upgradeButton as HTMLButtonElement).disabled).toBe(false);
     });
-    expect((upgradeButton as HTMLButtonElement).disabled).toBe(false);
   });
 });
