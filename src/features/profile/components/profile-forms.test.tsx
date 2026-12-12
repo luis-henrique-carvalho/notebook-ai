@@ -10,6 +10,7 @@ const mockRefresh = vi.fn();
 const mockUpdateUser = vi.fn();
 const mockChangePassword = vi.fn();
 const mockToastAdd = vi.fn();
+const mockUploadAvatarAction = vi.fn();
 
 function resolveTranslation(
   namespace: string | undefined,
@@ -54,6 +55,10 @@ vi.mock("@/components/ui/toast", () => ({
   toast: {
     add: (...args: unknown[]) => mockToastAdd(...args),
   },
+}));
+
+vi.mock("@/features/profile/server/profile.actions", () => ({
+  uploadAvatarAction: (...args: unknown[]) => mockUploadAvatarAction(...args),
 }));
 
 describe("Profile forms", () => {
@@ -122,5 +127,75 @@ describe("Profile forms", () => {
       type: "success",
       title: "Password updated successfully.",
     });
+  });
+
+  it("rejects unsupported avatar file types before calling uploadAvatarAction", async () => {
+    render(
+      <ProfileDetailsForm
+        user={{
+          id: "usr_1",
+          name: "Ada Lovelace",
+          email: "ada@example.com",
+          emailVerified: true,
+          image: null,
+        }}
+      />,
+    );
+
+    const fileInput = screen.getByLabelText("Upload avatar image");
+    const badFile = new File(["<svg></svg>"], "avatar.svg", {
+      type: "image/svg+xml",
+    });
+
+    fireEvent.change(fileInput, { target: { files: [badFile] } });
+
+    expect(
+      await screen.findByText(
+        "Unsupported image format. Upload PNG, JPEG, or WebP.",
+      ),
+    ).toBeTruthy();
+    expect(mockUploadAvatarAction).not.toHaveBeenCalled();
+  });
+
+  it("uploads valid avatar file and updates image field", async () => {
+    mockUploadAvatarAction.mockResolvedValueOnce({
+      ok: true,
+      imageUrl: "/api/storage/avatar/usr_1/new-avatar.png",
+    });
+
+    render(
+      <ProfileDetailsForm
+        user={{
+          id: "usr_1",
+          name: "Ada Lovelace",
+          email: "ada@example.com",
+          emailVerified: true,
+          image: null,
+        }}
+      />,
+    );
+
+    const fileInput = screen.getByLabelText("Upload avatar image");
+    const pngFile = new File(
+      [new Uint8Array([0x89, 0x50, 0x4e, 0x47])],
+      "a.png",
+      {
+        type: "image/png",
+      },
+    );
+
+    fireEvent.change(fileInput, { target: { files: [pngFile] } });
+
+    await waitFor(() => {
+      expect(mockUploadAvatarAction).toHaveBeenCalledTimes(1);
+    });
+    expect(
+      (screen.getByLabelText("Avatar URL") as HTMLInputElement).value,
+    ).toBe("/api/storage/avatar/usr_1/new-avatar.png");
+    expect(mockToastAdd).toHaveBeenCalledWith({
+      type: "success",
+      title: "Avatar uploaded successfully.",
+    });
+    expect(mockRefresh).toHaveBeenCalledTimes(1);
   });
 });

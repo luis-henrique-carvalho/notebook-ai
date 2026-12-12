@@ -23,6 +23,39 @@ services:
       timeout: 5s
       retries: 5
 
+  s3:
+    image: ghcr.io/versity/versitygw:v1.8.0
+    container_name: notebookai-s3
+    restart: unless-stopped
+    ports:
+      - "${S3_API_PORT:-9010}:9000"
+      - "${S3_UI_PORT:-9011}:9001"
+    environment:
+      ROOT_ACCESS_KEY: ${S3_ACCESS_KEY_ID:-s3admin}
+      ROOT_SECRET_KEY: ${S3_SECRET_ACCESS_KEY:-s3admin123}
+      VGW_BACKEND: posix
+      VGW_BACKEND_ARGS: /data/s3
+      VGW_PORT: ":9000"
+      VGW_WEBUI_PORT: ":9001"
+      VGW_WEBUI_GATEWAYS: http://localhost:${S3_API_PORT:-9010}
+      VGW_HEALTH: /health
+      VGW_REGION: ${S3_REGION:-us-east-1}
+      VGW_CORS_ALLOW_ORIGIN: "*"
+      S3_BUCKET: ${S3_BUCKET:-notebookai}
+    entrypoint:
+      - sh
+      - -c
+      - mkdir -p "/data/s3/${S3_BUCKET:-notebookai}" && exec /usr/local/bin/docker-entrypoint.sh
+    volumes:
+      - notebookai_s3:/data/s3
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9000/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
 volumes:
   notebookai_pgdata:
     name: notebookai_pgdata
+  notebookai_s3:
+    name: notebookai_s3

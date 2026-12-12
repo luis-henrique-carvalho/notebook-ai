@@ -28,6 +28,12 @@ describe("profile schemas", () => {
       }).success,
     ).toBe(true);
     expect(
+      schema.safeParse({
+        name: "Ada Lovelace",
+        image: "/api/storage/avatar/usr_1/avatar.png",
+      }).success,
+    ).toBe(true);
+    expect(
       schema.safeParse({ name: "A", image: "ftp://bad.url" }).success,
     ).toBe(false);
   });
